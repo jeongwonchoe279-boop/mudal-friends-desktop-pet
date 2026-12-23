@@ -1,0 +1,14 @@
+# PyInstaller build outputs
+build/
+dist/
+*.spec
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS files
+.DS_Store
+Thumbs.db
