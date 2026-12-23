@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "morae",
+  "order": 4,
+  "name": {"ko": "모래", "en": "Morae"},
+  "vocative": {"ko": "모래야", "en": "Morae"},
+  "species": {"ko": "아기 사막여우", "en": "Baby fennec fox"},
+  "emoji": "🦊",
+  "feed": {"ko": "딸기", "en": "strawberry", "emoji": "🍓"},
+  "special": "dance",
+  "special_label": {"ko": "🎵 춤추기 (신남)", "en": "🎵 Dance (happy)"},
+  "greeting": {
+    "ko": "안녕하세요! 아기 사막여우 모래예요 🦊",
+    "en": "Hi! I'm Morae, a baby fennec fox 🦊"
+  },
+  "avatar_background": "#f1dfc2",
+  "bubble_border": [188, 146, 82, 225],
+  "bubble_text": [74, 50, 28],
+  "poses": {
+    "idle": "idle.png",
+    "eat": "eat.png",
+    "play": "play.png",
+    "sleep": "sleep.png",
+    "yawn": "yawn.png",
+    "tea": "tea.png",
+    "pout": "pout.png",
+    "dance": "dance.png",
+    "work": "work.png"
+  }
+}

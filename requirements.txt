@@ -1,0 +1,9 @@
+# 무달 & 친구들 PC 펫 — 실행에 꼭 필요한 패키지
+PyQt6>=6.5
+
+# exe 빌드(build_exe.bat)에 필요
+pyinstaller>=6.0
+
+# 커버·아이콘·체크표시 재생성(tools/make_previews.py)에 필요
+Pillow>=10.0
+numpy

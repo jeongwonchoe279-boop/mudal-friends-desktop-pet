@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "bori",
+  "order": 2,
+  "name": {"ko": "보리", "en": "Bori"},
+  "vocative": {"ko": "보리야", "en": "Bori"},
+  "species": {"ko": "레서판다", "en": "Red panda"},
+  "emoji": "🐼",
+  "feed": {"ko": "사과", "en": "apple", "emoji": "🍎"},
+  "special": "dance",
+  "special_label": {"ko": "🎵 춤추기 (신남)", "en": "🎵 Dance (happy)"},
+  "greeting": {
+    "ko": "안녕하세요! 레서판다 보리예요 🐾",
+    "en": "Hi! I'm Bori, your red panda 🐾"
+  },
+  "avatar_background": "#f8dcc8",
+  "bubble_border": [190, 104, 58, 225],
+  "bubble_text": [74, 44, 27],
+  "poses": {
+    "idle": "idle.png",
+    "eat": "eat.png",
+    "play": "play.png",
+    "sleep": "sleep.png",
+    "yawn": "yawn.png",
+    "tea": "tea.png",
+    "pout": "pout.png",
+    "dance": "dance.png",
+    "work": "work.png"
+  }
+}

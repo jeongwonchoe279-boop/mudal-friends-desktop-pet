@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "godori",
+  "order": 3,
+  "name": {"ko": "고도리", "en": "Godori"},
+  "vocative": {"ko": "고도리야", "en": "Godori"},
+  "species": {"ko": "덩치 큰 아기고릴라", "en": "Gentle giant baby gorilla"},
+  "emoji": "🦍",
+  "feed": {"ko": "바나나", "en": "banana", "emoji": "🍌"},
+  "special": "chest_thump",
+  "special_label": {"ko": "🦍 가슴 퉁퉁 치기 (퉁-퉁!)", "en": "🦍 Chest thump (thump-thump!)"},
+  "greeting": {
+    "ko": "안녕! 덩치 큰 아기고릴라 고도리예요 🦍",
+    "en": "Hi! I'm Godori, a gentle giant baby gorilla 🦍"
+  },
+  "avatar_background": "#efe1cc",
+  "bubble_border": [140, 104, 78, 225],
+  "bubble_text": [62, 44, 30],
+  "poses": {
+    "idle": "idle.png",
+    "eat": "eat.png",
+    "play": "play.png",
+    "sleep": "sleep.png",
+    "yawn": "yawn.png",
+    "tea": "tea.png",
+    "pout": "pout.png",
+    "chest_thump": "chest_thump.png",
+    "work": "work.png"
+  }
+}

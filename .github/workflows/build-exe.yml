@@ -1,0 +1,113 @@
+name: Build Windows EXE (MudalFriendsPet)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v1.0' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11 (x64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Install PyQt6 + PyInstaller
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "PyQt6>=6.5" "pyinstaller>=6.0"
+          python -c "import PyInstaller; from PyQt6 import QtCore; print('PyQt6', QtCore.PYQT_VERSION_STR, 'PyInstaller', PyInstaller.__version__)"
+
+      - name: Build MudalFriendsPet.exe
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed `
+            --name MudalFriendsPet `
+            --icon "assets\friends_icon.ico" `
+            --add-data "characters;characters" `
+            --add-data "sfx;sfx" `
+            --add-data "assets;assets" `
+            friends_pet.py
+
+      - name: Verify EXE, print size + SHA-256
+        shell: pwsh
+        run: |
+          $exe = "dist\MudalFriendsPet.exe"
+          if (-not (Test-Path $exe)) {
+            Write-Error "dist\MudalFriendsPet.exe was not created."
+            exit 1
+          }
+          $f = Get-Item $exe
+          $size = $f.Length
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          $fs = [System.IO.File]::OpenRead($f.FullName)
+          $buf = New-Object byte[] 2
+          [void]$fs.Read($buf, 0, 2)
+          $fs.Close()
+          $magic = [System.Text.Encoding]::ASCII.GetString($buf)
+          if ($magic -ne "MZ") { Write-Error "Not a valid PE (MZ) file: $magic"; exit 1 }
+          $mb = "{0:N2}" -f ($size / 1MB)
+          "EXE_SIZE_BYTES=$size" >> $env:GITHUB_ENV
+          "EXE_SIZE_MB=$mb" >> $env:GITHUB_ENV
+          "EXE_SHA256=$hash" >> $env:GITHUB_ENV
+          "### MudalFriendsPet.exe build result`n`n- Path: ``dist/MudalFriendsPet.exe```n- Size: **$size bytes** ($mb MB)`n- SHA-256: ``$hash```n- PE magic: ``$magic``" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          Write-Host "dist\MudalFriendsPet.exe exists"
+          Write-Host "Size: $size bytes ($mb MB)"
+          Write-Host "SHA-256: $hash"
+          Write-Host "Magic: $magic"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MudalFriendsPet-windows-x64
+          path: dist/MudalFriendsPet.exe
+          if-no-files-found: error
+
+      - name: Publish GitHub Release v1.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0
+          name: "무달 & 친구들 PC 펫 v1.0 — Windows 실행 파일 (.exe)"
+          draft: false
+          prerelease: false
+          files: dist/MudalFriendsPet.exe
+          body: |
+            # 🦦🐼🦍🦊 무달 & 친구들 PC 펫 v1.0 — Windows 실행 파일
+
+            Python 설치 없이 **`MudalFriendsPet.exe` 하나만 더블클릭**하면 네 친구가 바탕화면에 나타나요. **100% 무료**.
+
+            ## 바로 내려받기
+            - **MudalFriendsPet.exe** (아래 Assets 파일) — Windows 10/11 64비트용 · 설치 불필요 · Python 불필요
+
+            ## 실행 방법
+            1. 아래 Assets에서 `MudalFriendsPet.exe`를 내려받습니다.
+            2. 파일을 더블클릭합니다. (처음 실행은 5~15초 정도 걸릴 수 있어요)
+            3. 런처 창에서 함께 띄울 친구를 **체크박스로 고르고** `시작하기`를 누릅니다.
+            4. 처음에 파란 창 **"Windows의 PC 보호"** (SmartScreen)가 보이면 → **`추가 정보`** → **`실행`** 을 누르면 됩니다. (새 개인 개발자 프로그램이라 서명 비용을 들이지 않아 나오는 안내예요. 바이러스가 아닙니다.)
+
+            ## 포함된 친구들
+            - 무달이 (아기수달) · 보리 (레서판다) · 고도리 (아기고릴라 · 가슴 퉁-퉁!) · 모래 (아기 사막여우)
+            - 4총사 × 9동작 = 36포즈 · 합성 효과음 10종 · 한국어/English 자동 전환 · 시간대 자동 행동
+
+            ## 빌드 정보
+            - 빌드: GitHub Actions `windows-latest` + Python 3.11 + PyQt6 + PyInstaller `--onefile --windowed`
+            - 파일 크기: **${{ env.EXE_SIZE_BYTES }} bytes** (${{ env.EXE_SIZE_MB }} MB)
+            - **SHA-256: `${{ env.EXE_SHA256 }}`**
+
+            ## 소스 코드
+            이 저장소의 `friends_pet.py`와 `build_exe.bat`으로 직접 빌드할 수도 있어요. 개발자용 소스 ZIP은 [mudal-friends.vercel.app](https://mudal-friends.vercel.app/)에서 받을 수 있어요.
+
+            ## 이용권
+            `LICENSE.txt` 참고 — 개인·비상업적 자유 이용, 100% 무료.

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "mudal",
+  "order": 1,
+  "name": {"ko": "무달이", "en": "Mudal"},
+  "vocative": {"ko": "무달아", "en": "Mudal"},
+  "species": {"ko": "아기수달", "en": "Baby otter"},
+  "emoji": "🦦",
+  "feed": {"ko": "조개", "en": "clam", "emoji": "🐚"},
+  "special": "dance",
+  "special_label": {"ko": "🎵 춤추기 (신남)", "en": "🎵 Dance (happy)"},
+  "greeting": {
+    "ko": "안녕하세요! 아기수달 무달이예요 🦦",
+    "en": "Hi! I'm Mudal, your baby otter 🦦"
+  },
+  "avatar_background": "#f9e6cd",
+  "bubble_border": [170, 128, 86, 225],
+  "bubble_text": [74, 53, 37],
+  "poses": {
+    "idle": "idle.png",
+    "eat": "eat.png",
+    "play": "play.png",
+    "sleep": "sleep.png",
+    "yawn": "yawn.png",
+    "tea": "tea.png",
+    "pout": "pout.png",
+    "dance": "dance.png",
+    "work": "work.png"
+  }
+}
