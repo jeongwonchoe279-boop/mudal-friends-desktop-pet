@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""무달 & 친구들 PC 펫 v1.0.0 — PyQt6 오프스크린 자가 테스트.
+"""무달 & 친구들 PC 펫 v1.0.1 — PyQt6 오프스크린 자가 테스트.
 
 실행 (Linux, X 라이브러리가 없는 환경):
     LD_LIBRARY_PATH=/workspace/work/pw-deps/root/usr/lib/x86_64-linux-gnu \\
@@ -61,7 +61,12 @@ app = QApplication.instance() or QApplication([])
 fp.load_ui_fonts()
 
 PASS = 0
-CHARS = fp.discover_characters(ROOT / "characters")
+# v1.0.1 릴리스(EXE) 편성은 4총사 고정. characters 폴더에 웹앱 전용 추가 자산(gabi·monggeul)이
+# 함께 있어도 코어 4총사만 기본 편성으로 검사하고, 추가 자산은 발견/호환성만 따로 검증한다.
+CORE_IDS = ("mudal", "bori", "godori", "morae")
+CHARS_ALL = fp.discover_characters(ROOT / "characters")
+CHARS = [c for c in CHARS_ALL if c.id in CORE_IDS]
+EXTRA_CHARS = [c for c in CHARS_ALL if c.id not in CORE_IDS]
 CHAR_MAP = {c.id: c for c in CHARS}
 
 
@@ -256,7 +261,9 @@ check(CHAR_MAP["mudal"].feed_for("ko") == "조개" and CHAR_MAP["bori"].feed_for
 
 # --- 확장성: characters 폴더에 새 캐릭터 폴더를 넣으면 자동 발견 ---
 ext_dir = TMP_ROOT / "characters_ext"
-shutil.copytree(ROOT / "characters", ext_dir)
+ext_dir.mkdir(parents=True)
+for _cid in CORE_IDS:
+    shutil.copytree(ROOT / "characters" / _cid, ext_dir / _cid)
 shutil.copytree(ext_dir / "morae", ext_dir / "sol")
 sol_manifest = json.loads((ext_dir / "sol" / "manifest.json").read_text(encoding="utf-8"))
 sol_manifest.update({"id": "sol", "order": 9, "name": {"ko": "솔이", "en": "Sol"}, "vocative": {"ko": "솔아", "en": "Sol"}})
@@ -280,6 +287,26 @@ fa_ext = fp.FriendsApp(fp.Store(st_path), ext_chars, force_lang="ko")
 check(fa_ext.selected == ["mudal", "bori", "godori", "morae", "sol"], "기존 저장 선택 + 새 친구 'sol' 자동 선택")
 check(len(fa_ext.create_launcher().cards) == 5, "런처에 카드 5장 (새 친구 자동 등장)")
 shutdown(fa_ext)
+
+# --- 웹앱 전용 추가 자산(가비·몽글)이 characters 폴더에 있어도 발견·로드는 깨지지 않는다 ---
+# v1.0.1 EXE에는 넣지 않지만(4총사 편성 유지), discover_characters가 자동으로 읽어 와도 오류가 없어야 한다.
+if EXTRA_CHARS:
+    check([c.id for c in EXTRA_CHARS] == ["gabi", "monggeul"],
+          "추가 자산(gabi·monggeul)도 discover_characters가 자동 발견")
+    for spec in EXTRA_CHARS:
+        check(len(spec.poses) == 9 and "idle" in spec.poses, f"{spec.id}: 9포즈 로드 (manifest 키 호환)")
+        check(spec.special_pose() in spec.poses, f"{spec.id}: 특기 포즈 '{spec.special_pose()}' 존재")
+        check(spec.resolve_pose("work") == "idle", f"{spec.id}: work 포즈 없음 → idle 대체")
+        for pose, fname in spec.poses.items():
+            pm = QPixmap(str(spec.folder / fname))
+            check(not pm.isNull() and pm.width() == 512 and pm.height() == 512, f"{spec.id}/{fname} 512x512 로드")
+    fa_x = fp.FriendsApp(fp.Store(TMP_ROOT / "state_extra.json"), EXTRA_CHARS, force_lang="ko")
+    fa_x.launch_selection([c.id for c in EXTRA_CHARS])
+    fa_x.flush_pending(15)
+    check(set(fa_x.active_ids()) == {c.id for c in EXTRA_CHARS}, "추가 자산 펫 창 생성 (크래시 없음)")
+    mx = fa_x.build_pet_menu()
+    check(find_action(mx, f"action:{EXTRA_CHARS[0].id}:special") is not None, "추가 자산 펫 우클릭 메뉴 생성")
+    shutdown(fa_x)
 # =========================================================================== #
 section("[2] 합성 효과음 10종 WAV 유효성 · SoundPlayer")
 # =========================================================================== #
@@ -1271,6 +1298,76 @@ else:
     check(fa.setup_tray() is True and fa.tray is not None and fa.tray_menu is not None, "트레이 있는 환경: setup_tray() True")
 shutdown(fa)
 # =========================================================================== #
+section("[10b] 트레이 실제 경로 — isSystemTrayAvailable()=True 회귀 (v1.0.1 수정)")
+# =========================================================================== #
+# v1.0.0 크래시: FriendsApp은 QObject가 아닌데 setup_tray가 self를 Qt 부모로 넘겨 TypeError.
+# 오프스크린은 isSystemTrayAvailable()=False여서 이 경로를 못 탔다 → True로 바꿔 끝까지 실행한다.
+import ast as _ast  # noqa: E402
+_src = (ROOT / "friends_pet.py").read_text(encoding="utf-8")
+_tree = _ast.parse(_src)
+_bad_parent_calls = []
+for _node in _tree.body:
+    if isinstance(_node, _ast.ClassDef) and _node.name == "FriendsApp":
+        for _sub in _ast.walk(_node):
+            if isinstance(_sub, _ast.Call) and isinstance(_sub.func, _ast.Name) and _sub.func.id.startswith("Q"):
+                if any(isinstance(a, _ast.Name) and a.id == "self" for a in _sub.args):
+                    _bad_parent_calls.append((_sub.lineno, _ast.unparse(_sub)))
+check(not _bad_parent_calls, f"정적 감사: FriendsApp이 Qt 생성자에 self를 부모로 넘기지 않음 {_bad_parent_calls}")
+
+_OrigTrayIcon = fp.QSystemTrayIcon
+
+
+class _TrayAvailable(QSystemTrayIcon):
+    @staticmethod
+    def isSystemTrayAvailable():
+        return True
+
+
+fp.QSystemTrayIcon = _TrayAvailable
+try:
+    fa = new_app("tray_real")
+    fa.follow = False
+    check(fa.setup_tray() is True, "트레이 있는 환경: setup_tray() True (TypeError 없음)")
+    check(fa.tray is not None and isinstance(fa.tray, QSystemTrayIcon), "setup_tray: QSystemTrayIcon 생성")
+    check(fa.tray_menu is not None and fa.tray.contextMenu() is fa.tray_menu, "setup_tray: 트레이 메뉴 연결")
+    check(fa.tray.parent() is QApplication.instance(), "QSystemTrayIcon 부모 = QApplication(QObject)")
+    check(fa.setup_tray() is True and fa.tray is not None, "setup_tray() 두 번 호출: 기존 트레이 유지")
+    tmenu_a = fa.build_tray_menu()
+    check(all_action_data(tmenu_a) == all_action_data(fa.tray_menu), "build_tray_menu() == 트레이에 연결된 메뉴")
+    # 트레이 메뉴에서 친구 켜기 → launch_selection → _rebuild_tray_menu 실제 경로
+    find_action(tmenu_a, "friend:bori").trigger()
+    fa.flush_pending(20)
+    check("bori" in fa.pets and fa.tray_menu is not None and fa.tray.contextMenu() is fa.tray_menu,
+          "트레이에서 친구 켜기: _rebuild_tray_menu 끝까지 실행")
+    check(find_action(fa.tray_menu, "friend:bori").isChecked(), "재구성된 트레이 메뉴: 보리 체크됨")
+    # 언어 전환·소리 토글도 _rebuild_tray_menu를 부른다
+    fa.set_lang("en")
+    check(any("Open launcher" in a.text() for a in fa.tray_menu.actions() if a.text()),
+          "set_lang → _rebuild_tray_menu (English 라벨)")
+    fa.set_lang("ko")
+    tmenu_s1 = fa.build_tray_menu()
+    find_action(tmenu_s1, "sound").trigger()
+    check(fa.sound_on is False and fa.tray_menu is not None, "트레이 소리 토글: _rebuild_tray_menu 안전")
+    tmenu_s2 = fa.build_tray_menu()
+    find_action(tmenu_s2, "sound").trigger()
+    check(fa.sound_on is True, "트레이 소리 다시 켜기")
+    # 트레이 클릭 → 런처
+    fa._on_tray_activated(_TrayAvailable.ActivationReason.Trigger)
+    check(fa.launcher is not None and fa.launcher.isVisible(), "트레이 Trigger → 런처 열기")
+    fa.launcher.hide()
+    # 펫 우클릭 메뉴(부모 없음)와 특기 항목
+    pm = fa.build_pet_menu()
+    check("action:bori:special" in all_action_data(pm), "펫 우클릭 메뉴: 보리 특기 포함")
+    try:
+        fa.tray.hide()
+    except Exception:
+        pass
+    fa.tray = None
+    fa.tray_menu = None
+    shutdown(fa)
+finally:
+    fp.QSystemTrayIcon = _OrigTrayIcon
+# =========================================================================== #
 section("[11] 펫 우클릭 메뉴 — 개별 9동작 + 다 같이 + 설정")
 # =========================================================================== #
 fa = new_app("menu")
@@ -1480,7 +1577,7 @@ for tf in ("README_KR.md", "README_EN.md", "LICENSE.txt"):
 env = dict(os.environ)
 env["QT_QPA_PLATFORM"] = "offscreen"
 r = subprocess.run([sys.executable, str(ROOT / "friends_pet.py"), "--version"], capture_output=True, text=True, timeout=60, env=env)
-check(r.returncode == 0 and "v1.0.0" in r.stdout and "Mudal" in r.stdout, f"--version 출력: {r.stdout.strip()}")
+check(r.returncode == 0 and "v1.0.1" in r.stdout and "Mudal" in r.stdout, f"--version 출력: {r.stdout.strip()}")
 
 # ZIP 패키지
 ZIP = ROOT / "MudalFriendsDesktopPet_v1.0_source.zip"
