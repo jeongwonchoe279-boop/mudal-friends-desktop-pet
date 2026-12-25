@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-무달 & 친구들 — 4총사 통합 선택형 데스크톱 펫 (Mudal & Friends Desktop Pet) v1.0.0
+무달 & 친구들 — 4총사 통합 선택형 데스크톱 펫 (Mudal & Friends Desktop Pet) v1.0.1
 ==========================================================================================
 아기수달 무달이 · 레서판다 보리 · 덩치 큰 아기고릴라 고도리 · 아기 사막여우 모래,
 네 친구가 **한 프로그램**에서 체크박스로 골라 함께 사는 Windows 데스크톱 펫이에요.
@@ -78,7 +78,7 @@ except ImportError:  # pragma: no cover - 실행 환경 안내
     raise
 
 APP_ID = "MudalFriendsPet"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 APP_TITLE_KO = "무달 & 친구들 PC 펫"
 APP_TITLE_EN = "Mudal & Friends Desktop Pet"
 
@@ -3440,9 +3440,11 @@ class FriendsApp:
             return False
         if self.tray is not None:
             return True
-        self.tray = QSystemTrayIcon(load_app_icon(), self)
+        # FriendsApp은 QObject가 아니므로 Qt 부모로 self를 넘기면 TypeError가 난다.
+        # QSystemTrayIcon의 부모는 QObject(QApplication), QMenu의 부모는 QWidget 또는 None이어야 한다.
+        self.tray = QSystemTrayIcon(load_app_icon(), QApplication.instance())
         self.tray.setToolTip(tr(self.lang, "tray_tooltip"))
-        self.tray_menu = self.build_tray_menu(self)
+        self.tray_menu = self.build_tray_menu(None)
         self.tray.setContextMenu(self.tray_menu)
         self.tray.activated.connect(self._on_tray_activated)
         self.tray.show()
@@ -3452,7 +3454,7 @@ class FriendsApp:
         if self.tray is None or self.tray_menu is None:
             return
         old = self.tray_menu
-        self.tray_menu = self.build_tray_menu(old.parent())
+        self.tray_menu = self.build_tray_menu(None)
         self.tray.setContextMenu(self.tray_menu)
         self.tray.setToolTip(tr(self.lang, "tray_tooltip"))
         try:

@@ -1,4 +1,4 @@
-# 🦦🐼🦍🦊 Mudal & Friends Desktop Pet v1.0.0
+# 🦦🐼🦍🦊 Mudal & Friends Desktop Pet v1.0.1
 
 Four little friends — **Mudal** the baby otter, **Bori** the red panda, **Godori** the gentle giant baby gorilla,
 and **Morae** the baby fennec fox — living together in **one Windows desktop pet program**. **100% free.**
@@ -10,7 +10,8 @@ and **Morae** the baby fennec fox — living together in **one Windows desktop p
 > Double-click the single file and you're done! (Windows 10/11 64-bit · no install · no Python · 100% free)
 > If Windows SmartScreen ("Windows protected your PC") appears at first launch, click **More info → Run**.
 
-**Highlights of the unified, selectable 4-friends edition**
+**Highlights of the unified, selectable 4-friends edition (v1.0.1)**
+- **v1.0.1 fix** — fixed a startup crash caused by a wrong Qt parent argument in system-tray setup (tray menu, language switch and sound toggle re-checked).
 - **Checkbox launcher** — tick any combination of the four friends (1, 2, 3 or all 4). No per-combination files.
 - **Extensible folder architecture** — drop `characters/{id}/manifest.json` + 9 transparent PNGs and a new friend
   appears in the launcher and on your desktop automatically.
@@ -336,4 +337,4 @@ conflict, but the same character would appear twice — we suggest running only 
 - Characters: Mudal, Bori, Godori, Morae © Dosirak Communication
 - Font: Jua (주아체) — SIL Open Font License 1.1
 - Sounds: synthesized by `tools/generate_sfx.py` (no external audio)
-- Made by Dosirak Communication · v1.0.0
+- Made by Dosirak Communication · v1.0.1
