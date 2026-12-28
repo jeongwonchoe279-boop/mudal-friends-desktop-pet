@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-무달 & 친구들 — 4총사 통합 선택형 데스크톱 펫 (Mudal & Friends Desktop Pet) v1.0.1
+무달 & 친구들 — 6총사 통합 선택형 데스크톱 펫 (Mudal & Friends Desktop Pet) v1.1.0
 ==========================================================================================
-아기수달 무달이 · 레서판다 보리 · 덩치 큰 아기고릴라 고도리 · 아기 사막여우 모래,
-네 친구가 **한 프로그램**에서 체크박스로 골라 함께 사는 Windows 데스크톱 펫이에요.
+아기수달 무달이 · 레서판다 보리 · 덩치 큰 아기고릴라 고도리 · 아기 사막여우 모래 ·
+아기 천산갑 가비 · 아기 알파카 몽글, 여섯 친구가 **한 프로그램**에서 체크박스로 골라
+함께 사는 Windows 데스크톱 펫이에요.
 (Python 3.10+ · PyQt6 · 100% 무료)
 
 - **런처 창**: `characters/*/manifest.json` 을 자동으로 찾아 카드(아바타·이름·종족)를 만들고,
-  체크박스로 1·2·3·4명 아무 조합이나 골라 띄울 수 있어요. 마지막 선택은 자동 저장됩니다.
+  체크박스로 1~6명 아무 조합이나 골라 띄울 수 있어요. 마지막 선택은 자동 저장됩니다.
 - **확장 가능한 폴더 구조**: 새 친구는 `characters/{id}/manifest.json` + 9장의 투명 PNG만 넣으면
   코드 수정 없이 런처와 펫에 자동으로 나타납니다.
 - **귀여운 합성 효과음**: `sfx/*.wav` 를 파이썬만으로 합성해 Windows 에서 `winsound` 비동기 재생.
-  고도리의 시그니처 '가슴 퉁-퉁!' 북소리(`chest_thump.wav`) 포함. 소리 켜기/끄기 토글.
+  고도리의 '가슴 퉁-퉁!' 북소리(`chest_thump.wav`), 가비의 '돌돌 말리기'(`curl_ball.wav`),
+  몽글의 '구름 털 흔들기'(`fluff_shake.wav`) 포함. 소리 켜기/끄기 토글.
 - **한국어 / English**: OS 표시 언어로 자동 시작, 런처·트레이·메뉴·말풍선 즉시 전환.
-- **친구들 상호작용**: 2명 이상이면 누구와 누구든 — 가까워지면 대화, 놀이·춤·가슴 퉁뚱 전염,
+- **친구들 상호작용**: 2명 이상이면 누구와 누구든 — 가까워지면 대화, 놀이·춤·가슴 퉁퉁·돌돌 말리기·구름 털 흔들기 전염,
   함께 차·열일, 다 같이 간식, 나란히 낮잠, 마주 보고 삐짐. 밤에는 다 같이 모여 잠들어요.
-- **시간대 자동 행동**: 아침 하품·기지개, 낮 차·열일, 저녁 놀기·춤·가슴 퉁퉁, 늦은 밤 잠.
+- **시간대 자동 행동**: 아침 하품·기지개, 낮 차·열일, 저녁 놀기·춤·특기, 늦은 밤 잠.
 - **시스템 트레이**: 런처 열기, 친구별 켜기/끄기, 소리·언어 토글, 종료.
 
 실행:
@@ -78,24 +80,30 @@ except ImportError:  # pragma: no cover - 실행 환경 안내
     raise
 
 APP_ID = "MudalFriendsPet"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 APP_TITLE_KO = "무달 & 친구들 PC 펫"
 APP_TITLE_EN = "Mudal & Friends Desktop Pet"
 
 # --- 포즈·동작 -----------------------------------------------------------------
-# 캐릭터마다 9포즈: idle + eat, play, yawn, tea, pout, special(dance|chest_thump), work, sleep
-ALL_POSE_KEYS = ("idle", "eat", "play", "sleep", "yawn", "tea", "pout", "dance", "chest_thump", "work")
-ACTION_POSES = ("eat", "play", "yawn", "tea", "pout", "dance", "chest_thump", "work")
-SPECIAL_POSES = ("dance", "chest_thump")
+# 캐릭터마다 9포즈: idle + eat, play, yawn, tea, pout, special(dance|chest_thump|curl_ball|fluff_shake),
+#   work(또는 manifest의 work_action — 가비·몽글은 dance), sleep
+ALL_POSE_KEYS = ("idle", "eat", "play", "sleep", "yawn", "tea", "pout", "dance", "chest_thump",
+                 "curl_ball", "fluff_shake", "work")
+ACTION_POSES = ("eat", "play", "yawn", "tea", "pout", "dance", "chest_thump", "curl_ball", "fluff_shake", "work")
+SPECIAL_POSES = ("dance", "chest_thump", "curl_ball", "fluff_shake")
+SIGNATURE_POSES = ("chest_thump", "curl_ball", "fluff_shake")  # dance 없이 가진 친구의 특기
+HAPPY_POSES = ("dance", "chest_thump", "curl_ball", "fluff_shake")  # 신나서 즐거움을 올려 주는 동작
 POSE_DURATIONS = {
     "eat": 4.8, "play": 5.2, "yawn": 4.4, "tea": 5.0,
-    "pout": 4.6, "dance": 5.4, "chest_thump": 5.0, "work": 6.2, "pet": 0.62,
+    "pout": 4.6, "dance": 5.4, "chest_thump": 5.0, "curl_ball": 5.4, "fluff_shake": 5.4,
+    "work": 6.2, "pet": 0.62,
 }
 POSE_SFX = {
     "eat": "eat", "play": "play", "yawn": "yawn", "tea": "tea",
-    "pout": "pout", "dance": "dance", "chest_thump": "chest_thump", "work": "work",
+    "pout": "pout", "dance": "dance", "chest_thump": "chest_thump",
+    "curl_ball": "curl_ball", "fluff_shake": "fluff_shake", "work": "work",
 }
-EXPECTED_SFX = ("chest_thump", "eat", "play", "sleep", "yawn", "tea", "pout", "dance", "work", "greet")
+EXPECTED_SFX = ("chest_thump", "curl_ball", "fluff_shake", "eat", "play", "sleep", "yawn", "tea", "pout", "dance", "work", "greet")
 
 BASE_PX = 512  # characters/{id}/*.png 원본 캔버스 크기
 SIZE_SCALES = {"small": 0.30, "normal": 0.42, "large": 0.58}  # 154 / 215 / 297 px
@@ -222,6 +230,8 @@ class CharacterSpec:
     feed: dict
     special: str
     special_label: dict
+    work_action: str
+    work_label: dict
     greeting: dict
     avatar_background: str
     bubble_border: tuple
@@ -249,6 +259,12 @@ class CharacterSpec:
     def special_label_for(self, lang: str) -> str:
         return str(self.special_label.get(lang) or self.special_label.get("ko") or self.special)
 
+    def work_label_for(self, lang: str) -> str:
+        """'열일하기' 메뉴 라벨. work_label이 있는 친구(가비·몽글)는 자기 동작 이름을 쓴다."""
+        if self.work_label:
+            return str(self.work_label.get(lang) or self.work_label.get("ko") or self.work_action)
+        return ""
+
     def greeting_for(self, lang: str) -> str:
         return str(self.greeting.get(lang) or self.greeting.get("ko") or self.name_for(lang))
 
@@ -263,26 +279,49 @@ class CharacterSpec:
     def special_pose(self) -> str:
         if self.special in self.poses:
             return self.special
-        if "chest_thump" in self.poses:
-            return "chest_thump"
+        for sig in SIGNATURE_POSES:
+            if sig in self.poses:
+                return sig
         if "dance" in self.poses:
             return "dance"
         return "play" if "play" in self.poses else "idle"
 
+    def work_pose(self) -> str:
+        """이 친구의 '열일하기'(work) 자리에 실제로 할 포즈.
+
+        자기 포즈가 있으면 그대로, 없으면 manifest의 work_action(가비·몽글은 dance),
+        그것도 없으면 dance/play 순으로 대신한다."""
+        if "work" in self.poses:
+            return "work"
+        if self.work_action and self.work_action in self.poses:
+            return self.work_action
+        if "dance" in self.poses:
+            return "dance"
+        if "play" in self.poses:
+            return "play"
+        return "idle"
+
     def resolve_pose(self, name: str) -> str:
         """요청한 동작 이름을 이 친구가 가진 포즈로 바꾼다.
 
-        예: 고도리에게 'dance' → 'chest_thump' / 모래에게 'chest_thump' → 'dance'."""
+        예: 고도리에게 'dance' → 'chest_thump' / 모래에게 'chest_thump' → 'dance' /
+        가비·몽글에게 'work' → 'dance' / 남의 특기(curl_ball·fluff_shake)는 'dance'로."""
         if name == "special":
             return self.special_pose()
         if name in self.poses:
             return name
+        if name == "work":
+            return self.work_pose()
         if name == "dance":
-            if "chest_thump" in self.poses:
-                return "chest_thump"
+            for sig in SIGNATURE_POSES:
+                if sig in self.poses:
+                    return sig
             if "play" in self.poses:
                 return "play"
-        if name == "chest_thump":
+        if name in SIGNATURE_POSES:
+            # 다른 친구의 특기를 따라 할 때는 자기 특기, 없으면 춤으로 화답한다.
+            if self.special_pose() not in ("idle", name):
+                return self.special_pose()
             if "dance" in self.poses:
                 return "dance"
             if "play" in self.poses:
@@ -367,6 +406,13 @@ def _load_manifest(folder: Path) -> CharacterSpec:
         _loc_pair(data.get("special_label"), "special_label", cid)
         if data.get("special_label") else {"ko": "✨ 특기 놀이", "en": "✨ Special move"}
     )
+    work_action = str(data.get("work_action") or "").strip()
+    if work_action not in poses:
+        work_action = "work" if "work" in poses else ("dance" if "dance" in poses else "")
+    work_label = (
+        _loc_pair(data.get("work_label"), "work_label", cid)
+        if data.get("work_label") else {}
+    )
     greeting = (
         _loc_pair(data.get("greeting"), "greeting", cid)
         if data.get("greeting") else {
@@ -391,6 +437,8 @@ def _load_manifest(folder: Path) -> CharacterSpec:
         feed=feed,
         special=special,
         special_label=special_label,
+        work_action=work_action,
+        work_label=work_label,
         greeting=greeting,
         avatar_background=bg,
         bubble_border=_rgb_tuple(data.get("bubble_border"), (170, 128, 86, 225)),
@@ -478,7 +526,7 @@ _RAW_TEXTS: dict[str, tuple] = {
     "menu_group": ("🎉 다 같이", "🎉 All Together"),
     "menu_group_snack": ("🍎 함께 간식 나누기", "🍎 Share a snack together"),
     "menu_group_play": ("🎾 다 같이 놀기", "🎾 Play together"),
-    "menu_group_special": ("🎵 다 같이 신나게! (춤 · 가슴 퉁퉁)", "🎵 All together: dance & chest-thump!"),
+    "menu_group_special": ("🎵 다 같이 신나게! (춤 · 가슴 퉁퉁 · 특기)", "🎵 All together: dance & special moves!"),
     "menu_group_work": ("💻 다 같이 열일하기", "💻 Work together"),
     "menu_group_sleep": ("🌙 나란히 재우기", "🌙 Nap side by side"),
     "menu_group_wake": ("☀️ 함께 깨우기", "☀️ Wake up together"),
@@ -549,6 +597,16 @@ _RAW_TEXTS: dict[str, tuple] = {
     "chest_thump_done": ("퉁-퉁! 신났다! 🦍", "Thump-thump! That was fun! 🦍"),
     "dance_start": (["신난다! 춤 타임~ 🎵", "빙글빙글~ 기분 좋아요! 🎶"], ["Yay! Dance time~ 🎵", "Twirl twirl~ I feel great! 🎶"]),
     "dance_done": ("흥~ 신났다! 🎉", "Woo~ that was fun! 🎉"),
+    "curl_ball_start": (
+        ["돌돌돌~ 공처럼 말려 볼까? 🌰", "사르르 돌아 말리기! 신난다~", "빙글빙글 돌돌 말리기! 🌰"],
+        ["Roll roll roll~ let me curl into a ball! 🌰", "Round and round! Curl-up time~", "Wheee, curling up tight! 🌰"],
+    ),
+    "curl_ball_done": ("돌돌 말리기 성공! 🌰", "Curl-up ball complete! 🌰"),
+    "fluff_shake_start": (
+        ["구름 털 활짝~ 몽글몽글 흔들어 볼까? ☁️", "보송보송 털을 흔들흔들! 신난다~", "몽글몽글 구름 털 흔들기! ☁️"],
+        ["Fluff up~ shake shake my cloud wool! ☁️", "Soft and fluffy, shake shake! So fun~", "Wiggle wiggle, cloud fluff shake! ☁️"],
+    ),
+    "fluff_shake_done": ("몽글몽글 최고예요! ☁️", "Cloud-fluff shake was the best! ☁️"),
     "work_start": (["같이 열일해요! 타닥타닥 💻", "집중 집중... 화이팅! 💻"], ["Let's work hard! Click clack 💻", "Focus mode... you can do it! 💻"]),
     "work_done": (["오늘도 화이팅! 💻", "후아~ 집중 잘 했어요! 💻"], ["Good job today! 💻", "Phew~ great focus! 💻"]),
     "pet": (
@@ -570,6 +628,8 @@ _RAW_TEXTS: dict[str, tuple] = {
     "auto_evening_play": (["저녁이니까 신나게 놀아 볼까? 🎾", "저녁엔 폴짝폴짝 놀이 타임! 🎾"], ["Evening time! Let's play! 🎾", "Evening jump-jump play time! 🎾"]),
     "auto_evening_dance": (["저녁엔 신나는 춤 한 곡~ 🎵", "퇴근 신난다! 흥흥흥~ 🎶"], ["A happy dance tune for the evening~ 🎵", "Evening vibes! Dance time~ 🎶"]),
     "auto_evening_chest_thump": (["저녁엔 신나게 가슴 퉁-퉁! 🦍", "기분 좋은 저녁! 퉁-퉁-퉁! 🦍"], ["Evening chest thump time! Thump-thump! 🦍", "Happy evening! Thump-thump-thump! 🦍"]),
+    "auto_evening_curl_ball": (["저녁엔 신나게 돌돌 말리기! 🌰", "기분 좋은 저녁! 돌돌돌~ 🌰"], ["Evening roll-up ball time! 🌰", "Happy evening! Roll roll roll~ 🌰"]),
+    "auto_evening_fluff_shake": (["저녁엔 구름 털 몽글몽글! ☁️", "기분 좋은 저녁! 흔들흔들~ ☁️"], ["Evening fluff-shake time! ☁️", "Happy evening! Shake shake~ ☁️"]),
     "auto_night_sleep": (["밤이 깊었어요... 슬슬 잘게요 💤", "쿨쿨... 밤이 깊었어요 💤"], ["It's getting late... time to sleep 💤", "Coo... it's late at night 💤"]),
     "auto_night_sleepy": (["밤이 깊었어요... 하아암 🌙", "슬슬 졸린 밤이에요... 🌙"], ["It's late... yaawn 🌙", "Getting sleepy at night... 🌙"]),
 
@@ -577,6 +637,8 @@ _RAW_TEXTS: dict[str, tuple] = {
     "join_play": ("나도 같이 놀래! 신난다! {emoji}", "I'll play too! Yay! {emoji}"),
     "join_dance": ("나도 신나게 춤출래! 🎵", "I'll dance too! 🎵"),
     "join_chest_thump": ("나도 가슴 퉁-퉁! 🦍", "Me too! Thump-thump! 🦍"),
+    "join_curl_ball": ("나도 돌돌 말려 볼래! 🌰", "I'll roll up into a ball too! 🌰"),
+    "join_fluff_shake": ("나도 구름 털 흔들흔들! ☁️", "I'll shake my fluffy wool too! ☁️"),
     "join_tea": ("나도 한 잔 할래! 🍵", "I'll have a cup too! 🍵"),
     "join_work": ("나도 같이 열일할래! 💻", "I'll work too! 💻"),
 
@@ -595,24 +657,24 @@ _RAW_TEXTS: dict[str, tuple] = {
     # --- 소개 ---
     "about_html": (
         "<b>무달 & 친구들 PC 펫 v{version}</b><br>"
-        "무달 · 보리 · 고도리 · 모래 4총사가 함께 사는 <b>100% 무료</b> 데스크톱 펫이에요.<br><br>"
-        "· <b>런처</b> : 체크박스로 원하는 친구만 골라 띄우기 (1~4명 아무 조합)<br>"
+        "무달 · 보리 · 고도리 · 모래 · 가비 · 몽글 6총사가 함께 사는 <b>100% 무료</b> 데스크톱 펫이에요.<br><br>"
+        "· <b>런처</b> : 체크박스로 원하는 친구만 골라 띄우기 (1~6명 아무 조합)<br>"
         "· <b>드래그</b> : 원하는 위치로 옮기기<br>"
         "· <b>클릭</b> : 쓰다듬기 (폴짝!)<br>"
         "· <b>우클릭</b> : 친구별 메뉴 + 다 같이 + 소리·언어·크기 설정<br>"
-        "· <b>소리</b> : 동작마다 귀여운 효과음 · 고도리 가슴 퉁-퉁! · 켜기/끄기 토글<br>"
-        "· <b>친구들 상호작용</b> : 만나면 대화 · 놀이/춤/가슴 퉁퉁 전염 · 함께 차와 열일 · 나란히 잠들기 · 삐짐<br>"
+        "· <b>소리</b> : 동작마다 귀여운 효과음 · 고도리 가슴 퉁-퉁! · 가비 돌돌 말리기 · 몽글 구름 털 흔들기 · 켜기/끄기 토글<br>"
+        "· <b>친구들 상호작용</b> : 만나면 대화 · 놀이/춤/특기 전염 · 함께 차와 열일 · 나란히 잠들기 · 삐짐<br>"
         "· <b>새 친구 추가</b> : characters 폴더에 캐릭터 폴더만 넣으면 런처에 자동으로 나타나요<br><br>"
         "지금 함께하는 친구: {chars}<br>"
         "상태 파일: {path}",
         "<b>Mudal & Friends Desktop Pet v{version}</b><br>"
-        "A <b>100% free</b> desktop pet where Mudal, Bori, Godori and Morae live together.<br><br>"
-        "· <b>Launcher</b> : tick checkboxes to pick any 1–4 friends<br>"
+        "A <b>100% free</b> desktop pet where Mudal, Bori, Godori, Morae, Gabi and Monggeul live together.<br><br>"
+        "· <b>Launcher</b> : tick checkboxes to pick any 1–6 friends<br>"
         "· <b>Drag</b> : move anywhere<br>"
         "· <b>Click</b> : pet (hop!)<br>"
         "· <b>Right-click</b> : per-friend menu + All Together + sound/language/size<br>"
-        "· <b>Sound</b> : cute synthesized SFX per action · Godori's thump-thump! · ON/OFF toggle<br>"
-        "· <b>Friend interactions</b> : greet when close · play/dance/chest-thump contagion · tea & work together · nap side by side · pout<br>"
+        "· <b>Sound</b> : cute synthesized SFX per action · Godori's thump-thump! · Gabi's roll-up ball · Monggeul's fluff shake · ON/OFF toggle<br>"
+        "· <b>Friend interactions</b> : greet when close · play/dance/special contagion · tea & work together · nap side by side · pout<br>"
         "· <b>Add a new friend</b> : drop a character folder into 'characters' and it appears in the launcher automatically<br><br>"
         "Friends with you now: {chars}<br>"
         "State file: {path}",
@@ -944,7 +1006,7 @@ def auto_action_for(period: str, joy: float, neglected: bool, rng=None, special_
         r = rng.random() if rng is not None else random.random()
         if r < 0.34:
             return "play"
-        return "chest_thump" if special_pose == "chest_thump" else "dance"
+        return special_pose if special_pose in SIGNATURE_POSES else "dance"
     if period == "night":
         return "sleep"
     r = rng.random() if rng is not None else random.random()
@@ -1450,6 +1512,8 @@ class PetWindow(QWidget):
             "eat": (0, 8),
             "dance": (0, 10, 20),
             "chest_thump": (0, 8, 16),
+            "curl_ball": (0, 10, 20),
+            "fluff_shake": (0, 8, 16),
             "yawn": (0, 8, 16),
             "tea": (0, 6),
             "work": (0, 4),
@@ -1689,7 +1753,7 @@ class PetWindow(QWidget):
             pose = self.spec.resolve_pose("yawn")
             line_key = "auto_night_sleepy" if period == "night" else "auto_morning_yawn"
             self._next_auto_at = now + rng.uniform(*AUTO_INTERVAL)
-        elif action in ("dance", "chest_thump"):
+        elif action in HAPPY_POSES:
             pose = self.spec.resolve_pose(action)
             self._next_auto_at = now + rng.uniform(*AUTO_INTERVAL)
             self.stats.joy = clamp(self.stats.joy + 4.0, 0.0, 100.0)
@@ -1710,7 +1774,7 @@ class PetWindow(QWidget):
         self._start_action(pose, POSE_DURATIONS.get(pose, 5.0))
         if rng.random() < AUTO_LINE_CHANCE:
             self.say(spec_rnd(lang, self.spec, line_key), 2600)
-        if pose in ("play", "dance", "chest_thump", "tea", "work"):
+        if pose in ("play",) + HAPPY_POSES + ("tea", "work"):
             self.app.on_pet_action(self, pose, source="auto")
 
     # ------------------------------------------------------------------ 그리기
@@ -1788,6 +1852,23 @@ class PetWindow(QWidget):
             sy = 1.0 + 0.035 * beat
             sx = 1.0 - 0.018 * beat
             rot = math.sin(ph * 0.5) * 2.4
+        elif mode == "curl_ball":
+            # 가비 시그니처! 빙글빙글 굴러 돌돌 말리듯 기울며 통통 튄다
+            ta = t - self._action_t0
+            ph = ta * 7.0
+            rot = math.sin(ph) * 9.0
+            dy = -abs(math.sin(ph)) * 12.0 * s
+            sx = 1.0 + 0.035 * math.sin(ph * 2.0)
+            sy = 1.0 - 0.015 * math.sin(ph * 2.0)
+        elif mode == "fluff_shake":
+            # 몽글 시그니처! 구름 털이 몽글몽글 부풀며 좌우로 살랑살랑 흔들린다
+            ta = t - self._action_t0
+            ph = ta * 11.0
+            puff = abs(math.sin(ta * 3.0))
+            sx = 1.0 + 0.065 * puff + 0.025 * math.sin(ph)
+            sy = 1.0 + 0.045 * puff
+            rot = math.sin(ph) * 3.2
+            dy = -4.0 * s * puff
         elif mode == "work":
             ta = t - self._action_t0
             dy = -abs(math.sin(ta * 14.0)) * 1.8 * s
@@ -1897,6 +1978,7 @@ class PetWindow(QWidget):
         key = {
             "eat": "feed_done", "play": "play_done", "yawn": "yawn_done", "tea": "tea_done",
             "pout": "pout_done", "dance": "dance_done", "chest_thump": "chest_thump_done",
+            "curl_ball": "curl_ball_done", "fluff_shake": "fluff_shake_done",
             "work": "work_done",
         }.get(name or "")
         if key and (name in ("eat", "play") or self.app._rng.random() < 0.6):
@@ -1972,9 +2054,9 @@ class PetWindow(QWidget):
         self._start_action(pose, POSE_DURATIONS.get(pose, 5.0))
         if not silent:
             self.say(spec_rnd(self.lang, self.spec, f"{pose}_start"), 2600)
-        if pose in ("dance", "chest_thump"):
+        if pose in HAPPY_POSES:
             self.stats.joy = clamp(self.stats.joy + 6.0, 0.0, 100.0)
-        if propagate and pose in ("play", "dance", "chest_thump", "tea", "work"):
+        if propagate and pose in ("play",) + HAPPY_POSES + ("tea", "work"):
             self.app.on_pet_action(self, pose, source="menu")
         self.app.save()
 
@@ -2003,7 +2085,7 @@ class PetWindow(QWidget):
         """옆 친구가 하는 동작(놀이·춤·가슴 퉁퉁·차·열일)을 보고 따라 한다 (전염)."""
         if self.sleeping or self.dragging:
             return False
-        if action not in ("play", "dance", "chest_thump", "tea", "work"):
+        if action not in ("play",) + HAPPY_POSES + ("tea", "work"):
             return False
         pose = self.spec.resolve_pose(action)
         if pose not in self.pixmaps:
@@ -2015,7 +2097,7 @@ class PetWindow(QWidget):
         self._last_interaction = time.monotonic()
         self._start_action(pose, POSE_DURATIONS.get(pose, 5.0))
         self.say(spec_rnd(self.lang, self.spec, f"join_{pose}"), 2600)
-        if pose in ("dance", "chest_thump"):
+        if pose in HAPPY_POSES:
             self.stats.joy = clamp(self.stats.joy + 6.0, 0.0, 100.0)
         elif pose == "play":
             self.stats.joy = clamp(self.stats.joy + 10.0, 0.0, 100.0)
@@ -2968,7 +3050,7 @@ class FriendsApp:
 
     # ------------------------------------------------------------------ 2. 놀이·춤·가슴 퉁퉁·차·열일 전염
     def on_pet_action(self, pet: PetWindow, action: str, source: str = "menu") -> None:
-        if not self.friends_mode or action not in ("play", "dance", "chest_thump", "tea", "work"):
+        if not self.friends_mode or action not in ("play",) + HAPPY_POSES + ("tea", "work"):
             return
         others = [p for p in self.active_pets() if p is not pet]
         for idx, other in enumerate(others):
@@ -2979,7 +3061,7 @@ class FriendsApp:
                 continue
             if source == "auto":
                 chance = FRIEND_AUTO_CHANCE
-            elif action in ("play", "dance", "chest_thump"):
+            elif action in ("play",) + HAPPY_POSES:
                 chance = 1.0
             else:  # tea / work — 가끔 따라서
                 chance = FRIEND_TEA_WORK_CHANCE
@@ -3074,7 +3156,7 @@ class FriendsApp:
             self._dialog_between(pets[0], pets[1], "chest_thump" if any_thump else "dance", now)
         self._group_prepare(pets, now)
         for p in pets:
-            if p.spec.special_pose() in ("dance", "chest_thump"):
+            if p.spec.special_pose() in HAPPY_POSES:
                 p.stats.joy = clamp(p.stats.joy + 6.0, 0.0, 100.0)
         self._group_start_staggered(pets, lambda p: p.spec.special_pose(), 0.4)
         self._last_event = "group_special"
@@ -3300,7 +3382,7 @@ class FriendsApp:
             a = sub.addAction(spec.special_label_for(lang))
             a.setData(f"action:{spec.id}:special")
             a.triggered.connect(lambda _=False, p=pet: p.do_special())
-            a = sub.addAction(tr(lang, "menu_work"))
+            a = sub.addAction(spec.work_label_for(lang) or tr(lang, "menu_work"))
             a.setData(f"action:{spec.id}:work")
             a.triggered.connect(lambda _=False, p=pet: p.do_work())
             a = sub.addAction(tr(lang, "menu_wake" if pet.sleeping else "menu_sleep"))

@@ -38,7 +38,7 @@ if errorlevel 1 (
 )
 
 echo [3/3] 완료!  dist\MudalFriendsPet.exe  파일이 만들어졌습니다.
-echo        이 파일 하나만 다른 PC에 복사해도 4총사가 함께 실행됩니다.
+echo        이 파일 하나만 다른 PC에 복사해도 6총사가 함께 실행됩니다.
 echo        새 친구를 추가하려면 characters 폴더를 exe 옆에 두거나, ^
 echo        다시 빌드할 때 characters 폴더가 포함되게 해 주세요.
 echo.
