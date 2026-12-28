@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "monggeul",
+  "order": 6,
+  "name": {"ko": "몽글", "en": "Monggeul"},
+  "vocative": {"ko": "몽글이", "en": "Monggeul"},
+  "species": {"ko": "아기 알파카", "en": "Baby alpaca"},
+  "emoji": "☁️",
+  "feed": {"ko": "당근", "en": "carrot", "emoji": "🥕"},
+  "special": "fluff_shake",
+  "special_label": {"ko": "☁️ 구름 털 흔들기 (신남)", "en": "☁️ Fluff Shake (happy)"},
+  "work_action": "dance",
+  "work_label": {"ko": "🎶 흔들흔들 춤추기 (신남)", "en": "🎶 Dance (happy)"},
+  "greeting": {
+    "ko": "안녕하세요! 아기 알파카 몽글이에요 ☁️",
+    "en": "Hi! I'm Monggeul, a baby alpaca ☁️"
+  },
+  "avatar_background": "#f7ecdc",
+  "bubble_border": [162, 83, 93, 225],
+  "bubble_text": [74, 45, 52],
+  "poses": {
+    "idle": "idle.png",
+    "eat": "eat.png",
+    "play": "play.png",
+    "sleep": "sleep.png",
+    "yawn": "yawn.png",
+    "tea": "tea.png",
+    "pout": "pout.png",
+    "dance": "dance.png",
+    "fluff_shake": "fluff_shake.png"
+  }
+}
