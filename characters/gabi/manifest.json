@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "id": "gabi",
+  "order": 5,
+  "name": {"ko": "가비", "en": "Gabi"},
+  "vocative": {"ko": "가비야", "en": "Gabi"},
+  "species": {"ko": "아기 천산갑", "en": "Baby pangolin"},
+  "emoji": "🌰",
+  "feed": {"ko": "사과", "en": "apple", "emoji": "🍎"},
+  "special": "curl_ball",
+  "special_label": {"ko": "🌀 돌돌 말리기 (신남)", "en": "🌀 Roll-Up Ball (happy)"},
+  "work_action": "dance",
+  "work_label": {"ko": "🎶 덩실덩실 춤추기 (신남)", "en": "🎶 Dance (happy)"},
+  "greeting": {
+    "ko": "안녕하세요! 아기 천산갑 가비예요 🌰",
+    "en": "Hi! I'm Gabi, a baby pangolin 🌰"
+  },
+  "avatar_background": "#efe0c9",
+  "bubble_border": [150, 110, 70, 225],
+  "bubble_text": [74, 50, 28],
+  "poses": {
+    "idle": "idle.png",
+    "eat": "eat.png",
+    "play": "play.png",
+    "sleep": "sleep.png",
+    "yawn": "yawn.png",
+    "tea": "tea.png",
+    "pout": "pout.png",
+    "dance": "dance.png",
+    "curl_ball": "curl_ball.png"
+  }
+}
