@@ -3,7 +3,7 @@ name: Build Windows EXE (MudalFriendsPet)
 on:
   push:
     branches: [ main ]
-    tags: [ 'v1.0' ]
+    tags: [ 'v1.0', 'v1.1.0' ]
   workflow_dispatch:
 
 permissions:
@@ -75,23 +75,25 @@ jobs:
           path: dist/MudalFriendsPet.exe
           if-no-files-found: error
 
-      - name: Publish GitHub Release v1.0 (v1.0.1 build, asset overwrite)
+      - name: Publish GitHub Release v1.1.0 (6 friends)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0
-          name: "무달 & 친구들 PC 펫 v1.0.1 — Windows 실행 파일 (.exe)"
+          tag_name: v1.1.0
+          name: "무달 & 친구들 PC 펫 v1.1.0 — Windows 실행 파일 (.exe)"
           draft: false
           prerelease: false
           files: dist/MudalFriendsPet.exe
           body: |
-            # 🦦🐼🦍🦊 무달 & 친구들 PC 펫 v1.0.1 — Windows 실행 파일
+            # 🦦🐼🦍🦊🌰☁️ 무달 & 친구들 PC 펫 v1.1.0 — Windows 실행 파일
 
-            Python 설치 없이 **`MudalFriendsPet.exe` 하나만 더블클릭**하면 네 친구가 바탕화면에 나타나요. **100% 무료**.
+            Python 설치 없이 **`MudalFriendsPet.exe` 하나만 더블클릭**하면 여섯 친구가 바탕화면에 나타나요. **100% 무료**.
 
-            ## v1.0.1 수정 내용
-            - 실행하자마자 `QSystemTrayIcon(...): argument 2 has unexpected type 'FriendsApp'` 오류로 멈추던 시스템 트레이 초기화 버그를 수정했습니다. (트레이 아이콘 부모 = QApplication, 트레이 메뉴 부모 = None)
-            - 트레이 메뉴 재구성(`_rebuild_tray_menu`)·언어 전환·소리 토글·트레이 클릭 경로도 같은 문제가 없도록 점검하고 오프스크린 회귀 테스트를 추가했습니다.
-            - 같은 파일 이름(`MudalFriendsPet.exe`)으로 v1.0 태그 자산을 교체했으므로 다운로드 링크는 그대로입니다.
+            ## v1.1.0 새 내용 — 6총사 합류!
+            - 5호 **가비**(아기 천산갑 · 특기 🌀 **돌돌 말리기** `curl_ball`)와 6호 **몽글**(아기 알파카 · 특기 ☁️ **구름 털 흔들기** `fluff_shake`)이 합류했습니다.
+            - 6총사 × 9동작 = **54포즈** · 합성 효과음 **12종**(`curl_ball.wav`, `fluff_shake.wav` 추가) · 런처 카드 6장 · 트레이에서 6명 실시간 켜기/끄기.
+            - 가비·몽글은 `work` 포즈가 없어 '열일하기' 자리에서 각자 🎶 덩실덩실 / 흔들흔들 춤추기(`dance`)를 춥니다. (manifest `work_action: dance`)
+            - 다 같이 신나게! 에서도 가비는 돌돌 말리기, 몽글은 구름 털 흔들기로 저마다 특기를 보여 주고, 한 친구가 특기를 하면 다른 친구들은 자기 특기나 춤으로 화답합니다.
+            - v1.0.1의 시스템 트레이 `QSystemTrayIcon` TypeError 수정과 트레이 회귀 테스트는 그대로 유지했습니다.
 
             ## 바로 내려받기
             - **MudalFriendsPet.exe** (아래 Assets 파일) — Windows 10/11 64비트용 · 설치 불필요 · Python 불필요
@@ -103,8 +105,8 @@ jobs:
             4. 처음에 파란 창 **"Windows의 PC 보호"** (SmartScreen)가 보이면 → **`추가 정보`** → **`실행`** 을 누르면 됩니다. (새 개인 개발자 프로그램이라 서명 비용을 들이지 않아 나오는 안내예요. 바이러스가 아닙니다.)
 
             ## 포함된 친구들
-            - 무달이 (아기수달) · 보리 (레서판다) · 고도리 (아기고릴라 · 가슴 퉁-퉁!) · 모래 (아기 사막여우)
-            - 4총사 × 9동작 = 36포즈 · 합성 효과음 10종 · 한국어/English 자동 전환 · 시간대 자동 행동
+            - 무달이 (아기수달) · 보리 (레서판다) · 고도리 (아기고릴라 · 가슴 퉁-퉁!) · 모래 (아기 사막여우) · 가비 (아기 천산갑 · 돌돌 말리기!) · 몽글 (아기 알파카 · 구름 털 흔들기!)
+            - 6총사 × 9동작 = 54포즈 · 합성 효과음 12종 · 한국어/English 자동 전환 · 시간대 자동 행동
 
             ## 빌드 정보
             - 빌드: GitHub Actions `windows-latest` + Python 3.11 + PyQt6 + PyInstaller `--onefile --windowed`
