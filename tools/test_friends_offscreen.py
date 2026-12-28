@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""무달 & 친구들 PC 펫 v1.0.1 — PyQt6 오프스크린 자가 테스트.
+"""무달 & 친구들 PC 펫 v1.1.0 — PyQt6 오프스크린 자가 테스트.
 
 실행 (Linux, X 라이브러리가 없는 환경):
     LD_LIBRARY_PATH=/workspace/work/pw-deps/root/usr/lib/x86_64-linux-gnu \\
     QT_QPA_PLATFORM=offscreen python3 tools/test_friends_offscreen.py
 
 검증 항목:
-  [1]  폴더 기반 캐릭터 발견 (4총사 × 9포즈 = 36 PNG · 확장성 · 깨진 폴더 건너뛰기)
-  [2]  합성 효과음 10종 WAV 유효성 · 결정적 재생성 · SoundPlayer 토글/무음 대체
-  [3]  런처: 카드 4명 · 체크박스 · 모두 선택 · 1/2/3/4명 조합 시작 · 경고 · 선택 저장
-  [4]  친구 창: 프레임리스·항상 위·투명 마스크 · 36포즈 로드/렌더 · 4명 × 9동작 메뉴
+  [1]  폴더 기반 캐릭터 발견 (6총사 × 9포즈 = 54 PNG · 확장성 · 깨진 폴더 건너뛰기)
+  [2]  합성 효과음 12종 WAV 유효성 · 결정적 재생성 · SoundPlayer 토글/무음 대체
+  [3]  런처: 카드 6명 · 체크박스 · 모두 선택 · 1~6명 조합 시작 · 경고 · 선택 저장
+  [4]  친구 창: 프레임리스·항상 위·투명 마스크 · 54포즈 로드/렌더 · 6명 × 9동작 메뉴
   [5]  한국어 / English 자동 감지 · 즉시 전환 · 모든 문구 대칭/자리표시자
   [6]  소리 켜기/끄기 (런처 · 메뉴 · 트레이 · 상태 저장)
-  [7]  시간대 자동 행동 (아침 하품 · 낮 차/열일 · 저녁 놀기/춤/가슴 퉁뚱 · 밤 잠)
+  [7]  시간대 자동 행동 (아침 하품 · 낮 차/열일 · 저녁 놀기/춤/특기 · 밤 잠)
   [8]  설정 토글 (친구들 상호작용 · 시간대 · 커서 따라오기 · 크기) & 상태 저장/복원
-  [9]  친구들 상호작용: 2·3·4명 아무 조합 — 만남 대화 · 접근 · 전염(놀이·춤·가슴 퉁뚱·차·열일)
+  [9]  친구들 상호작용: 2·3·6명 아무 조합 — 만남 대화 · 접근 · 전염(놀이·춤·특기·차·열일)
        · 다 같이 간식/놀기/신나게/열일 · 나란히 잠들기 · 함께 깨우기 · 밤 자동 잠 · 삐짐
   [10] 트레이 메뉴 (런처 열기 · 친구 실시간 켜기/끄기 · 소리 · 언어 · 종료)
   [11] 펫 우클릭 메뉴 (개별 9동작 + 다 같이 + 설정)
@@ -61,12 +61,9 @@ app = QApplication.instance() or QApplication([])
 fp.load_ui_fonts()
 
 PASS = 0
-# v1.0.1 릴리스(EXE) 편성은 4총사 고정. characters 폴더에 웹앱 전용 추가 자산(gabi·monggeul)이
-# 함께 있어도 코어 4총사만 기본 편성으로 검사하고, 추가 자산은 발견/호환성만 따로 검증한다.
-CORE_IDS = ("mudal", "bori", "godori", "morae")
-CHARS_ALL = fp.discover_characters(ROOT / "characters")
-CHARS = [c for c in CHARS_ALL if c.id in CORE_IDS]
-EXTRA_CHARS = [c for c in CHARS_ALL if c.id not in CORE_IDS]
+# v1.1.0 릴리스(EXE) 편성은 6총사 — 무달·보리·고도리·모래·가비·몽글.
+ALL_IDS = ["mudal", "bori", "godori", "morae", "gabi", "monggeul"]
+CHARS = fp.discover_characters(ROOT / "characters")
 CHAR_MAP = {c.id: c for c in CHARS}
 
 
@@ -228,14 +225,17 @@ class FixedRng(random.Random):
 
 
 # =========================================================================== #
-section("[1] 폴더 기반 캐릭터 발견 — 4총사 × 9포즈 = 36 PNG")
-# =========================================================================== #
-check([c.id for c in CHARS] == ["mudal", "bori", "godori", "morae"], "발견 순서: 무달 · 보리 · 고도리 · 모래")
-check([c.name_for("ko") for c in CHARS] == ["무달이", "보리", "고도리", "모래"], "한국어 이름 4명")
-check([c.name_for("en") for c in CHARS] == ["Mudal", "Bori", "Godori", "Morae"], "English names")
-check([c.voc_for("ko") for c in CHARS] == ["무달아", "보리야", "고도리야", "모래야"], "호칭(아/야) 정확")
+section("[1] 폴더 기반 캐릭터 발견 — 6총사 × 9포즈 = 54 PNG")
+check([c.id for c in CHARS] == ALL_IDS, "발견 순서: 무달 · 보리 · 고도리 · 모래 · 가비 · 몽글 (6총사)")
+check([c.name_for("ko") for c in CHARS] == ["무달이", "보리", "고도리", "모래", "가비", "몽글"], "한국어 이름 6명")
+check([c.name_for("en") for c in CHARS] == ["Mudal", "Bori", "Godori", "Morae", "Gabi", "Monggeul"], "English names")
+check([c.voc_for("ko") for c in CHARS] == ["무달아", "보리야", "고도리야", "모래야", "가비야", "몽글이"], "호칭(아/야) 정확")
 check(CHAR_MAP["godori"].special_pose() == "chest_thump" and CHAR_MAP["godori"].special == "chest_thump",
       "고도리 특기 = 가슴 퉁퉁(chest_thump)")
+check(CHAR_MAP["gabi"].special_pose() == "curl_ball" and CHAR_MAP["gabi"].special == "curl_ball",
+      "가비 특기 = 돌돌 말리기(curl_ball)")
+check(CHAR_MAP["monggeul"].special_pose() == "fluff_shake" and CHAR_MAP["monggeul"].special == "fluff_shake",
+      "몽글 특기 = 구름 털 흔들기(fluff_shake)")
 for cid in ("mudal", "bori", "morae"):
     check(CHAR_MAP[cid].special_pose() == "dance", f"{cid} 특기 = 춤(dance)")
 total_png = 0
@@ -248,21 +248,43 @@ for spec in CHARS:
         pm = QPixmap(str(p))
         check(not pm.isNull() and pm.width() == 512 and pm.height() == 512, f"{spec.id}/{fname} 512x512 RGBA 로드")
         total_png += 1
-check(total_png == 36, "총 36장 PNG (4명 × 9포즈)")
+check(total_png == 54, "총 54장 PNG (6명 × 9포즈)")
 check("dance" in CHAR_MAP["morae"].poses and "chest_thump" not in CHAR_MAP["morae"].poses, "모래: dance 있음 / chest_thump 없음")
 check("chest_thump" in CHAR_MAP["godori"].poses and "dance" not in CHAR_MAP["godori"].poses, "고도리: chest_thump 있음 / dance 없음")
+check("curl_ball" in CHAR_MAP["gabi"].poses and "work" not in CHAR_MAP["gabi"].poses, "가비: curl_ball 있음 / work 없음 (열일 자리는 dance)")
+check("fluff_shake" in CHAR_MAP["monggeul"].poses and "work" not in CHAR_MAP["monggeul"].poses, "몽글: fluff_shake 있음 / work 없음 (열일 자리는 dance)")
 check(CHAR_MAP["godori"].resolve_pose("dance") == "chest_thump", "resolve_pose: 고도리 dance → chest_thump")
 check(CHAR_MAP["morae"].resolve_pose("chest_thump") == "dance", "resolve_pose: 모래 chest_thump → dance")
 check(CHAR_MAP["mudal"].resolve_pose("special") == "dance", "resolve_pose: 무달 special → dance")
 check(CHAR_MAP["godori"].resolve_pose("special") == "chest_thump", "resolve_pose: 고도리 special → chest_thump")
+check(CHAR_MAP["gabi"].resolve_pose("special") == "curl_ball", "resolve_pose: 가비 special → curl_ball")
+check(CHAR_MAP["monggeul"].resolve_pose("special") == "fluff_shake", "resolve_pose: 몽글 special → fluff_shake")
 check(CHAR_MAP["mudal"].resolve_pose("no_such_pose") == "idle", "resolve_pose: 모르는 동작 → idle")
+check(CHAR_MAP["gabi"].resolve_pose("work") == "dance" and CHAR_MAP["monggeul"].resolve_pose("work") == "dance",
+      "resolve_pose: 가비·몽글 work → dance (manifest work_action)")
+check(CHAR_MAP["mudal"].resolve_pose("work") == "work" and CHAR_MAP["godori"].resolve_pose("work") == "work",
+      "resolve_pose: 무달·고도리 work → work")
+check(CHAR_MAP["mudal"].resolve_pose("curl_ball") == "dance" and CHAR_MAP["morae"].resolve_pose("fluff_shake") == "dance",
+      "resolve_pose: 남의 특기(curl_ball·fluff_shake) → 무달·모래는 dance로 화답")
+check(CHAR_MAP["gabi"].resolve_pose("fluff_shake") == "curl_ball" and CHAR_MAP["godori"].resolve_pose("curl_ball") == "chest_thump",
+      "resolve_pose: 가비·고도리는 남의 특기를 자기 특기로 화답")
 check(CHAR_MAP["godori"].feed_for("ko") == "바나나" and CHAR_MAP["morae"].feed_for("ko") == "딸기", "먹이: 고도리 바나나 · 모래 딸기")
 check(CHAR_MAP["mudal"].feed_for("ko") == "조개" and CHAR_MAP["bori"].feed_for("ko") == "사과", "먹이: 무달 조개 · 보리 사과")
+check(CHAR_MAP["gabi"].feed_for("ko") == "사과" and CHAR_MAP["monggeul"].feed_for("ko") == "당근", "먹이: 가비 사과 · 몽글 당근")
+check(CHAR_MAP["gabi"].species_for("ko") == "아기 천산갑" and CHAR_MAP["monggeul"].species_for("ko") == "아기 알파카",
+      "종족: 가비 아기 천산갑 · 몽글 아기 알파카")
+check("돌돌" in CHAR_MAP["gabi"].special_label_for("ko") and "구름 털" in CHAR_MAP["monggeul"].special_label_for("ko"),
+      "특기 라벨: 가비 돌돌 말리기 · 몽글 구름 털 흔들기")
+check("work_action" and CHAR_MAP["gabi"].work_action == "dance" and CHAR_MAP["monggeul"].work_action == "dance",
+      "가비·몽글 work_action = dance")
+check(CHAR_MAP["gabi"].work_label_for("ko") != "" and CHAR_MAP["monggeul"].work_label_for("en") != "",
+      "가비·몽글 work_label(열일 자리 라벨) 로드")
+check(CHAR_MAP["mudal"].work_label_for("ko") == "", "무달은 work_label 없음 → 기본 열일 라벨 사용")
 
 # --- 확장성: characters 폴더에 새 캐릭터 폴더를 넣으면 자동 발견 ---
 ext_dir = TMP_ROOT / "characters_ext"
 ext_dir.mkdir(parents=True)
-for _cid in CORE_IDS:
+for _cid in ALL_IDS:
     shutil.copytree(ROOT / "characters" / _cid, ext_dir / _cid)
 shutil.copytree(ext_dir / "morae", ext_dir / "sol")
 sol_manifest = json.loads((ext_dir / "sol" / "manifest.json").read_text(encoding="utf-8"))
@@ -276,43 +298,23 @@ sol_manifest.update({"id": "sol", "order": 9, "name": {"ko": "솔이", "en": "So
 (ext_dir / "broken_no_idle" / "manifest.json").write_text(json.dumps({
     "id": "x", "name": {"ko": "엑스", "en": "X"}, "poses": {"eat": "eat.png"}}, ensure_ascii=False), encoding="utf-8")
 ext_chars = fp.discover_characters(ext_dir)
-check([c.id for c in ext_chars] == ["mudal", "bori", "godori", "morae", "sol"], "새 폴더 'sol' 자동 발견 + 깨진 폴더 3종은 조용히 건너뜀 (5명)")
+check([c.id for c in ext_chars] == ALL_IDS + ["sol"], "새 폴더 'sol' 자동 발견 + 깨진 폴더 3종은 조용히 건너뜀 (7명)")
 check(ext_chars[-1].name_for("ko") == "솔이" and len(ext_chars[-1].poses) == 9, "새 친구 정보·포즈 로드")
 
 # 새 친구는 저장된 선택에 자동으로 추가된다
 st_path = TMP_ROOT / "state_ext.json"
-st_path.write_text(json.dumps({"selected": ["mudal", "bori", "godori", "morae"], "known": ["mudal", "bori", "godori", "morae"],
+st_path.write_text(json.dumps({"selected": list(ALL_IDS), "known": list(ALL_IDS),
                                "lang": "ko"}, ensure_ascii=False), encoding="utf-8")
 fa_ext = fp.FriendsApp(fp.Store(st_path), ext_chars, force_lang="ko")
-check(fa_ext.selected == ["mudal", "bori", "godori", "morae", "sol"], "기존 저장 선택 + 새 친구 'sol' 자동 선택")
-check(len(fa_ext.create_launcher().cards) == 5, "런처에 카드 5장 (새 친구 자동 등장)")
+check(fa_ext.selected == ALL_IDS + ["sol"], "기존 저장 선택 + 새 친구 'sol' 자동 선택")
+check(len(fa_ext.create_launcher().cards) == 7, "런처에 카드 7장 (새 친구 자동 등장)")
 shutdown(fa_ext)
-
-# --- 웹앱 전용 추가 자산(가비·몽글)이 characters 폴더에 있어도 발견·로드는 깨지지 않는다 ---
-# v1.0.1 EXE에는 넣지 않지만(4총사 편성 유지), discover_characters가 자동으로 읽어 와도 오류가 없어야 한다.
-if EXTRA_CHARS:
-    check([c.id for c in EXTRA_CHARS] == ["gabi", "monggeul"],
-          "추가 자산(gabi·monggeul)도 discover_characters가 자동 발견")
-    for spec in EXTRA_CHARS:
-        check(len(spec.poses) == 9 and "idle" in spec.poses, f"{spec.id}: 9포즈 로드 (manifest 키 호환)")
-        check(spec.special_pose() in spec.poses, f"{spec.id}: 특기 포즈 '{spec.special_pose()}' 존재")
-        check(spec.resolve_pose("work") == "idle", f"{spec.id}: work 포즈 없음 → idle 대체")
-        for pose, fname in spec.poses.items():
-            pm = QPixmap(str(spec.folder / fname))
-            check(not pm.isNull() and pm.width() == 512 and pm.height() == 512, f"{spec.id}/{fname} 512x512 로드")
-    fa_x = fp.FriendsApp(fp.Store(TMP_ROOT / "state_extra.json"), EXTRA_CHARS, force_lang="ko")
-    fa_x.launch_selection([c.id for c in EXTRA_CHARS])
-    fa_x.flush_pending(15)
-    check(set(fa_x.active_ids()) == {c.id for c in EXTRA_CHARS}, "추가 자산 펫 창 생성 (크래시 없음)")
-    mx = fa_x.build_pet_menu()
-    check(find_action(mx, f"action:{EXTRA_CHARS[0].id}:special") is not None, "추가 자산 펫 우클릭 메뉴 생성")
-    shutdown(fa_x)
 # =========================================================================== #
-section("[2] 합성 효과음 10종 WAV 유효성 · SoundPlayer")
+section("[2] 합성 효과음 12종 WAV 유효성 · SoundPlayer")
 # =========================================================================== #
 SFX_DIR = ROOT / "sfx"
-check(set(fp.EXPECTED_SFX) == {"chest_thump", "eat", "play", "sleep", "yawn", "tea", "pout", "dance", "work", "greet"},
-      "효과음 10종 목록 일치")
+check(set(fp.EXPECTED_SFX) == {"chest_thump", "curl_ball", "fluff_shake", "eat", "play", "sleep", "yawn", "tea", "pout", "dance", "work", "greet"},
+      "효과음 12종 목록 일치")
 hashes = {}
 for name in fp.EXPECTED_SFX:
     p = SFX_DIR / f"{name}.wav"
@@ -331,14 +333,14 @@ for name in fp.EXPECTED_SFX:
     check(rms > 0.02, f"{name}.wav: RMS {rms:.3f} (무음 아님)")
     check(max(abs(v) for v in vals) < 32767, f"{name}.wav: 클리핑 없음")
     hashes[name] = hashlib.sha256(raw).hexdigest()
-check(len(set(hashes.values())) == 10, "10개 소리가 모두 서로 다른 파형")
+check(len(set(hashes.values())) == 12, "12개 소리가 모두 서로 다른 파형")
 check(hashes["chest_thump"] != hashes["pout"] and hashes["dance"] != hashes["tea"], "비슷한 길이의 소리도 내용이 다름")
 
 # 결정적 재생성: 생성기를 다시 돌려도 바이트가 똑같아야 함
 import generate_sfx  # noqa: E402
 regen = TMP_ROOT / "sfx_regen"
 report = generate_sfx.generate_all(regen)
-check(len(report) == 10, "generate_sfx.generate_all → 10개 생성")
+check(len(report) == 12, "generate_sfx.generate_all → 12개 생성")
 for name in fp.EXPECTED_SFX:
     rb = (regen / f"{name}.wav").read_bytes()
     with wave.open(str(regen / f"{name}.wav"), "rb") as w:
@@ -358,16 +360,16 @@ sp.stop()  # Linux에서도 조용히 무해
 if os.name != "nt":
     check(sp._winsound is None, "비-Windows: winsound 없이 조용한 대체 동작")
 app_sfx = fp.FriendsApp(fp.Store(TMP_ROOT / "state_sfx.json"), CHARS, force_lang="ko", sfx_dir=SFX_DIR)
-check(all(app_sfx.sfx.has(n) for n in fp.EXPECTED_SFX), "앱 SoundPlayer가 sfx 폴더 10종 모두 확인")
+check(all(app_sfx.sfx.has(n) for n in fp.EXPECTED_SFX), "앱 SoundPlayer가 sfx 폴더 12종 모두 확인")
 
 # =========================================================================== #
-section("[3] 런처 — 체크박스로 1/2/3/4명 아무 조합 골라 시작")
+section("[3] 런처 — 체크박스로 1~6명 아무 조합 골라 시작")
 # =========================================================================== #
 fa = new_app("launcher_a")
 launcher = fa.create_launcher()
 launcher.show()
-check(list(launcher.cards.keys()) == ["mudal", "bori", "godori", "morae"], "런처 카드 4명 (id 순서)")
-check(launcher.checked_ids() == ["mudal", "bori", "godori", "morae"], "기본: 4명 모두 체크")
+check(list(launcher.cards.keys()) == ALL_IDS, "런처 카드 6명 (id 순서)")
+check(launcher.checked_ids() == ALL_IDS, "기본: 6명 모두 체크")
 for cid, card in launcher.cards.items():
     check(card.checkbox.isChecked(), f"{cid} 체크박스 켜짐")
     check(not card.avatar.pixmap().isNull(), f"{cid} 아바타 썸네일 로드")
@@ -376,7 +378,9 @@ for cid, card in launcher.cards.items():
     check(card.hint_label.text() == CHAR_MAP[cid].special_label_for("ko"), f"{cid} 특기 힌트 표시")
 check(CHAR_MAP["godori"].special_label_for("ko") in launcher.cards["godori"].hint_label.text()
       and "가슴 퉁퉁" in launcher.cards["godori"].hint_label.text(), "고도리 카드에 '가슴 퉁퉁' 특기 힌트")
-check(launcher.count_label.text() == "4명 선택됨", "선택 수 라벨: 4명 선택됨")
+check(launcher.count_label.text() == "6명 선택됨", "선택 수 라벨: 6명 선택됨")
+check("돌돌" in launcher.cards["gabi"].hint_label.text(), "가비 카드에 '돌돌 말리기' 특기 힌트")
+check("구름" in launcher.cards["monggeul"].hint_label.text(), "몽글 카드에 '구름 털 흔들기' 특기 힌트")
 check(launcher.btn_launch.text() == "시작하기", "시작하기 버튼(한국어)")
 check(launcher.btn_select_all.text() == "모두 선택", "모두 선택 버튼(한국어)")
 check("소리 켜짐" in launcher.btn_sound.text(), "소리 버튼: 소리 켜짐")
@@ -393,13 +397,15 @@ check(launcher.isVisible(), "런처 그대로 표시")
 
 # 모두 선택 버튼
 launcher.btn_select_all.click()
-check(launcher.checked_ids() == ["mudal", "bori", "godori", "morae"], "모두 선택 → 4명 체크")
+check(launcher.checked_ids() == ALL_IDS, "모두 선택 → 6명 체크")
 check(not launcher.warning_label.isVisible(), "경고 숨김")
-check(launcher.count_label.text() == "4명 선택됨", "라벨 4명 선택됨")
+check(launcher.count_label.text() == "6명 선택됨", "라벨 6명 선택됨")
 
 # 체크박스 해제 → app.selected 즉시 저장
 launcher.cards["bori"].checkbox.setChecked(False)
 launcher.cards["morae"].checkbox.setChecked(False)
+launcher.cards["gabi"].checkbox.setChecked(False)
+launcher.cards["monggeul"].checkbox.setChecked(False)
 check(launcher.checked_ids() == ["mudal", "godori"], "체크박스로 2명만 선택")
 check(launcher.count_label.text() == "2명 선택됨", "라벨 2명 선택됨")
 check(fa.selected == ["mudal", "godori"], "app.selected 즉시 반영")
@@ -424,18 +430,19 @@ check(launcher.isVisible(), "open_launcher → 런처 다시 표시")
 check(launcher.checked_ids() == ["mudal", "godori"], "재오픈 시 체크 상태 = 현재 활성 친구")
 
 # 다른 조합들
-for subset in (["bori"], ["godori", "morae"], ["mudal", "bori", "morae"], ["mudal", "bori", "godori", "morae"]):
+for subset in (["bori"], ["godori", "morae"], ["gabi"], ["monggeul"], ["mudal", "bori", "morae"],
+               ["godori", "gabi", "monggeul"], ALL_IDS):
     fa.launch_selection(subset)
     check(fa.active_ids() == subset, f"조합 {subset}: 창 {len(subset)}개")
     check(set(fa.pets.keys()) == set(subset), f"조합 {subset}: 맞는 친구만")
     check([fa.pets[c].slot for c in subset] == list(range(len(subset))), f"조합 {subset}: slot 재정렬")
     fa.flush_pending(20)
     fa._friend_clock(time.monotonic(), force=True)
-check(len(fa.active_pets()) == 4, "4명 동시 활성")
+check(len(fa.active_pets()) == 6, "6명 동시 활성")
 
 # 닫힌 친구의 상태는 보존
 saved = json.loads(fa.store.path.read_text(encoding="utf-8"))
-check(set(saved["pets"].keys()) >= {"mudal", "bori", "godori", "morae"}, "비활성화된 친구 상태도 상태 파일에 보존")
+check(set(saved["pets"].keys()) >= set(ALL_IDS), "비활성화된 친구 상태도 상태 파일에 보존")
 
 # KO/EN 버튼 클릭
 launcher = fa.open_launcher()
@@ -448,7 +455,7 @@ check("Sound ON" in launcher.btn_sound.text(), "Sound ON 버튼")
 check(launcher.cards["godori"].name_label.text().endswith("Godori"), "카드 이름 English")
 check(launcher.cards["godori"].species_label.text() == "Gentle giant baby gorilla", "카드 종족 English")
 check("Chest thump" in launcher.cards["godori"].hint_label.text(), "고도리 특기 English")
-check(launcher.count_label.text() == "4 selected", "선택 수 라벨 English")
+check(launcher.count_label.text() == "6 selected", "선택 수 라벨 English")
 check("100% free" in launcher.footer_label.text(), "푸터 English (100% free)")
 launcher.btn_lang.click()
 check(fa.lang == "ko" and launcher.title_label.text() == "무달 & 친구들", "KO/EN 버튼 → 다시 한국어")
@@ -464,9 +471,9 @@ check("소리 켜짐" in launcher.btn_sound.text(), "버튼 라벨: 소리 켜�
 # 선택 저장/복원
 fa.save()
 fa2 = new_app("launcher_a")  # 같은 상태 파일
-check(fa2.selected == ["mudal", "bori", "godori", "morae"], "새 FriendsApp: 마지막 선택(4명) 복원")
+check(fa2.selected == ALL_IDS, "새 FriendsApp: 마지막 선택(6명) 복원")
 fa3 = new_app("launcher_fresh")
-check(fa3.selected == ["mudal", "bori", "godori", "morae"], "새 상태 파일: 기본 4명 모두 선택")
+check(fa3.selected == ALL_IDS, "새 상태 파일: 기본 6명 모두 선택")
 
 # 런처 닫기(친구 활성) → 앱 종료하지 않고 숨김만
 launcher = fa.open_launcher()
@@ -474,7 +481,7 @@ launcher.close()
 check(not launcher.isVisible() and not fa.quitting, "친구가 떠 있을 때 런처 X → 숨김만 (종료 안 함)")
 shutdown(fa)
 # =========================================================================== #
-section("[4] 친구 창 — 36포즈 로드/렌더 + 4명 × 9동작 메뉴")
+section("[4] 친구 창 — 54포즈 로드/렌더 + 6명 × 9동작 메뉴")
 # =========================================================================== #
 EXPECTED_POSE = {
     "feed": "eat", "play": "play", "yawn": "yawn", "tea": "tea", "pout": "pout",
@@ -535,7 +542,8 @@ for spec in CHARS:
         check(f"action:{cid}:{key}" in action_datas, f"{cid}: 메뉴 항목 action:{key}")
     check("idle" == pet.current_pose(), f"{cid}: 기본 자세 idle")
 
-    # 동작별 포즈 + 효과음
+    # 동작별 포즈 + 효과음 (가비·몽글은 work 자리가 manifest work_action=dance)
+    work_pose = spec.resolve_pose("work")
     seq = [
         ("feed", "eat", "eat"),
         ("play", "play", "play"),
@@ -543,7 +551,7 @@ for spec in CHARS:
         ("tea", "tea", "tea"),
         ("pout", "pout", "pout"),
         ("special", spec.special_pose(), fp.POSE_SFX[spec.special_pose()]),
-        ("work", "work", "work"),
+        ("work", work_pose, fp.POSE_SFX[work_pose]),
     ]
     for key, pose, sfx in seq:
         quiesce(fa)
@@ -580,6 +588,26 @@ for spec in CHARS:
         quiesce(fa)
         trigger(menu, f"action:{cid}:special")
         check(fa.sfx.last_played == "dance" and pet.current_pose() == "dance", "모래 특기 → dance + dance.wav")
+    if cid == "gabi":
+        check("돌돌" in find_action(menu, f"action:{cid}:special").text(), "가비 특기 메뉴 라벨: 돌돌 말리기")
+        check("춤" in find_action(menu, f"action:{cid}:work").text(), "가비 열일 자리 라벨: 덩실덩실 춤추기")
+        quiesce(fa)
+        trigger(menu, f"action:{cid}:special")
+        check(fa.sfx.last_played == "curl_ball" and pet.current_pose() == "curl_ball", "가비 특기 → curl_ball + curl_ball.wav")
+        quiesce(fa)
+        trigger(menu, f"action:{cid}:work")
+        check(pet.current_pose() == "dance" and fa.sfx.last_played == "dance", "가비 work → dance 포즈 + dance.wav")
+        check(pet.action_name == "dance" and pet.bubble.isVisible(), "가비 work → action_name dance + 말풍선")
+    if cid == "monggeul":
+        check("구름" in find_action(menu, f"action:{cid}:special").text(), "몽글 특기 메뉴 라벨: 구름 털 흔들기")
+        check("춤" in find_action(menu, f"action:{cid}:work").text(), "몽글 열일 자리 라벨: 흔들흔들 춤추기")
+        quiesce(fa)
+        trigger(menu, f"action:{cid}:special")
+        check(fa.sfx.last_played == "fluff_shake" and pet.current_pose() == "fluff_shake", "몽글 특기 → fluff_shake + fluff_shake.wav")
+        quiesce(fa)
+        trigger(menu, f"action:{cid}:work")
+        check(pet.current_pose() == "dance" and fa.sfx.last_played == "dance", "몽글 work → dance 포즈 + dance.wav")
+        check(pet.action_name == "dance" and pet.bubble.isVisible(), "몽글 work → action_name dance + 말풍선")
     shutdown(fa)
 # =========================================================================== #
 section("[5] 한국어 / English — 자동 감지 · 즉시 전환 · 문구 대칭")
@@ -599,11 +627,12 @@ used_keys |= set(re.findall(r"\bspec_(?:text|rnd)\([^,]+,\s*[^,]+,\s*[\"']([a-z0
 dynamic = set()
 for pose in fp.ACTION_POSES:
     dynamic.add("feed_start" if pose == "eat" else f"{pose}_start")
-for pose in ("play", "dance", "chest_thump", "tea", "work"):
+for pose in ("play", "dance", "chest_thump", "curl_ball", "fluff_shake", "tea", "work"):
     dynamic.add(f"join_{pose}")
-for pose in ("play", "dance", "chest_thump"):
+for pose in ("play", "dance", "chest_thump", "curl_ball", "fluff_shake"):
     dynamic.add(f"auto_evening_{pose}")
-dynamic |= {"feed_done", "play_done", "yawn_done", "tea_done", "pout_done", "dance_done", "chest_thump_done", "work_done"}
+dynamic |= {"feed_done", "play_done", "yawn_done", "tea_done", "pout_done", "dance_done", "chest_thump_done",
+            "curl_ball_done", "fluff_shake_done", "work_done"}
 for key in sorted(used_keys | dynamic):
     check(key in fp.TEXTS, f"문구 key '{key}' 가 TEXTS 에 존재")
 missing_used = sorted(k for k in (used_keys | dynamic) if k not in fp.TEXTS)
@@ -612,10 +641,13 @@ check(not missing_used, f"누락 문구 key 없음 ({missing_used})")
 # 모든 캐릭터 × 모든 문구 템플릿 포맷 확인
 ctx_keys = ("feed_start", "feed_done", "play_start", "play_done", "yawn_start", "yawn_done", "tea_start", "tea_done",
             "pout_start", "pout_done", "chest_thump_start", "chest_thump_done", "dance_start", "dance_done",
-            "work_start", "work_done", "pet", "pet_wake", "join_play", "join_dance", "join_chest_thump", "join_tea",
+            "curl_ball_start", "curl_ball_done", "fluff_shake_start", "fluff_shake_done",
+            "work_start", "work_done", "pet", "pet_wake", "join_play", "join_dance", "join_chest_thump",
+            "join_curl_ball", "join_fluff_shake", "join_tea",
             "join_work", "sleep_chatter", "chatter_hungry", "chatter_sleepy", "chatter_bored", "chatter_happy",
             "chatter_default", "auto_morning_yawn", "auto_day_work", "auto_day_tea", "auto_evening_play",
-            "auto_evening_dance", "auto_evening_chest_thump", "auto_night_sleep", "auto_night_sleepy",
+            "auto_evening_dance", "auto_evening_chest_thump", "auto_evening_curl_ball", "auto_evening_fluff_shake",
+            "auto_night_sleep", "auto_night_sleepy",
             "feed_done", "mood_hungry", "mood_sleepy", "mood_bored", "mood_best", "mood_good", "mood_new",
             "drag_drop", "menu_feed")
 for spec in CHARS:
@@ -625,6 +657,10 @@ for spec in CHARS:
                 # 고도리에게 dance_start 를 직접 부르지 않고 chest_thump_start 를 쓴다
                 continue
             if key in ("chest_thump_start", "chest_thump_done") and not spec.has("chest_thump"):
+                continue
+            if key in ("curl_ball_start", "curl_ball_done") and not spec.has("curl_ball"):
+                continue
+            if key in ("fluff_shake_start", "fluff_shake_done") and not spec.has("fluff_shake"):
                 continue
             s = fp.spec_rnd(lang, spec, key)
             check(isinstance(s, str) and len(s) > 0 and "{" not in s and "}" not in s, f"{spec.id}/{lang}/{key} 포맷 OK: {s[:24]}")
@@ -665,6 +701,7 @@ check(any("All Together" in l for l in labels_en), "영어 메뉴: All Together"
 check(find_action(menu_en, "friends_mode").text().startswith("💞 Friend interactions"), "영어 메뉴: Friend interactions")
 check("Status" in find_action(menu_en, "status:godori").text(), "영어 개별 메뉴: Status")
 check("Chest thump" in find_action(menu_en, "action:godori:special").text(), "영어 개별 메뉴: Chest thump")
+check("Dance" in find_action(menu_en, "action:morae:special").text(), "영어 개별 메뉴: 모래 Dance")
 fa.set_lang("ko")
 check(fa.lang == "ko", "set_lang('ko') 즉시 전환")
 menu_ko = fa.build_pet_menu()
@@ -729,6 +766,8 @@ check(fp.auto_action_for("day", 80, False, FixedRng(0.9)) == "tea", "낮 자동(
 check(fp.auto_action_for("evening", 80, False, FixedRng(0.1), special_pose="dance") == "play", "저녁 자동(rng 0.1) → play")
 check(fp.auto_action_for("evening", 80, False, FixedRng(0.9), special_pose="dance") == "dance", "저녁 자동(모래/보리/무달) → dance")
 check(fp.auto_action_for("evening", 80, False, FixedRng(0.9), special_pose="chest_thump") == "chest_thump", "저녁 자동(고도리) → chest_thump")
+check(fp.auto_action_for("evening", 80, False, FixedRng(0.9), special_pose="curl_ball") == "curl_ball", "저녁 자동(가비) → curl_ball")
+check(fp.auto_action_for("evening", 80, False, FixedRng(0.9), special_pose="fluff_shake") == "fluff_shake", "저녁 자동(몽글) → fluff_shake")
 check(fp.auto_action_for("night", 80, False, FixedRng(0.5)) == "sleep", "밤 자동 → sleep")
 check(fp.auto_action_for("day", 80, True, FixedRng(0.1)) == "pout", "방치되면 → pout")
 check(fp.auto_action_for("morning", 20, False, FixedRng(0.1)) == "pout", "즐거움 20 → pout")
@@ -791,6 +830,26 @@ pet.bubble.show_text("말하는 중", 1000)
 pet._next_auto_at = 0.0
 pet._maybe_auto_behavior(time.monotonic())
 check(pet.action_name is None and pet._next_auto_at > time.monotonic(), "말풍선 떠 있으면 자동 행동 미루기")
+shutdown(fa)
+
+# 가비·몽글: 저녁 특기 자동 행동 + 낮 work → dance
+fa = new_app("auto_extra")
+fa.follow = False
+fa.launch_selection(["gabi", "monggeul"])
+fa.flush_pending(10)
+fa._rng = FixedRng(0.1)
+for cid, sig in (("gabi", "curl_ball"), ("monggeul", "fluff_shake")):
+    pet_g = fa.pets[cid]
+    quiesce(fa)
+    fa.set_friends_mode(False)
+    pet_g._start_auto_action(sig, "evening", time.monotonic())
+    check(pet_g.current_pose() == sig, f"자동 '{sig}' → 포즈 {sig} ({cid})")
+    check(fa.sfx.last_played == sig, f"자동 '{sig}' 효과음 {sig}.wav ({cid})")
+    check(pet_g.bubble.isVisible(), f"자동 '{sig}' 말풍선 ({cid})")
+    quiesce(fa)
+    pet_g._start_auto_action("work", "day", time.monotonic())
+    check(pet_g.current_pose() == "dance" and fa.sfx.last_played == "dance", f"자동 'work' → {cid}는 dance로 화답")
+    check(pet_g.bubble.isVisible(), f"자동 'work' 말풍선 ({cid})")
 shutdown(fa)
 # =========================================================================== #
 section("[8] 설정 토글 · 상태 저장/복원 · 손상 복구")
@@ -859,7 +918,7 @@ shutdown(fa_b)
 # 오프라인 동안의 자연 변화 (최대 4시간)
 st_off = TMP_ROOT / "state_offline.json"
 st_off.write_text(json.dumps({
-    "lang": "ko", "selected": ["mudal"], "known": ["mudal", "bori", "godori", "morae"],
+    "lang": "ko", "selected": ["mudal"], "known": ALL_IDS,
     "saved_at": time.time() - 7200,
     "pets": {"mudal": {"stats": {"fullness": 80, "joy": 75, "energy": 85, "intimacy": 12}, "sleeping": False, "flip": False, "x": 100, "y": 100}},
 }, ensure_ascii=False), encoding="utf-8")
@@ -872,7 +931,7 @@ po.stats.energy = 100.0
 po.sleeping = True
 st_off2 = TMP_ROOT / "state_offline2.json"
 st_off2.write_text(json.dumps({
-    "lang": "ko", "selected": ["mudal"], "known": ["mudal", "bori", "godori", "morae"],
+    "lang": "ko", "selected": ["mudal"], "known": ALL_IDS,
     "saved_at": time.time() - 7200,
     "pets": {"mudal": {"stats": {"fullness": 80, "joy": 75, "energy": 40, "intimacy": 12}, "sleeping": True, "flip": False, "x": 100, "y": 100}},
 }, ensure_ascii=False), encoding="utf-8")
@@ -887,23 +946,22 @@ bad = TMP_ROOT / "state_bad.json"
 bad.write_text("{this is not json", encoding="utf-8")
 check(fp.Store(bad).load() is None, "깨진 JSON → Store.load() None")
 fa_bad = fp.FriendsApp(fp.Store(bad), CHARS, force_lang="ko")
-check(fa_bad.selected == ["mudal", "bori", "godori", "morae"] and fa_bad.lang == "ko", "깨진 상태 → 기본값으로 복구")
+check(fa_bad.selected == ALL_IDS and fa_bad.lang == "ko", "깨진 상태 → 기본값으로 복구 (6명)")
 fa_bad.launch_selection(["mudal"])
 check(fa_bad.pets["mudal"].current_pose() == "idle", "깨진 상태에서도 정상 시작")
 weird = TMP_ROOT / "state_weird.json"
 weird.write_text(json.dumps({"selected": "oops", "pets": [1, 2, 3], "lang": "xx", "size": "huge",
                              "sound_on": "yes", "saved_at": "not-a-number"}), encoding="utf-8")
 fa_w = fp.FriendsApp(fp.Store(weird), CHARS, force_lang="en")
-check(fa_w.selected == ["mudal", "bori", "godori", "morae"] and fa_w.size_key == "normal" and fa_w.lang == "en",
+check(fa_w.selected == ALL_IDS and fa_w.size_key == "normal" and fa_w.lang == "en",
       "이상한 타입의 상태 필드 → 안전한 기본값")
 check(fa_w.raw_saved_at <= time.time() + 1, "잘못된 saved_at → 현재 시각으로 대체")
 shutdown(fa_w)
 shutdown(fa_bad)
 shutdown(fa_b)
 # =========================================================================== #
-section("[9] 친구들 상호작용 — 2·3·4명 아무 조합")
+section("[9] 친구들 상호작용 — 2·3·6명 아무 조합")
 # =========================================================================== #
-ALL_IDS = ["mudal", "bori", "godori", "morae"]
 
 
 def make_interaction_app(name: str, ids: list[str], seed: int = 7) -> fp.FriendsApp:
@@ -916,10 +974,13 @@ def make_interaction_app(name: str, ids: list[str], seed: int = 7) -> fp.Friends
     return fa_i
 
 
-# --- (a) 만나면 말 걸기: 11개 조합(2명 6쌍 + 3명 4팀 + 4명 전원) 전부 ---
+# --- (a) 만나면 말 걸기: 20개 조합(2명 15쌍 + 3명 4팀 + 6명 전원) 전부 ---
 from itertools import combinations  # noqa: E402
-subsets = list(combinations(ALL_IDS, 2)) + list(combinations(ALL_IDS, 3)) + [tuple(ALL_IDS)]
-check(len(subsets) == 11, "2·3·4명 부분집합 11가지")
+subsets = list(combinations(ALL_IDS, 2)) + [
+    ("mudal", "bori", "gabi"), ("godori", "morae", "monggeul"),
+    ("gabi", "monggeul", "godori"), ("mudal", "morae", "monggeul"),
+] + [tuple(ALL_IDS)]
+check(len(subsets) == 20, "2·3·6명 부분집합 20가지")
 for idx, subset in enumerate(subsets):
     ids = list(subset)
     fa_i = make_interaction_app(f"meet_{idx}", ids)
@@ -999,7 +1060,7 @@ fa_i._next_meet_at = 0.0
 fa_i._friend_clock(time.monotonic(), force=True)
 check(fa_i._last_event == "meet_talk", "다가간 뒤 만나서 대화")
 shutdown(fa_i)
-# --- (c) 놀이 전염: 3명·4명 모두 따라 옴 ---
+# --- (c) 놀이 전염: 3명·6명 모두 따라 옴 ---
 for subset in (["mudal", "godori", "morae"], ALL_IDS):
     fa_i = make_interaction_app("contagion_play_" + "_".join(subset), subset)
     place_close(fa_i, dist=160)
@@ -1015,16 +1076,20 @@ for subset in (["mudal", "godori", "morae"], ALL_IDS):
             (not is_joiner) or "놀" in p_c.bubble._text or "play" in p_c.bubble._text.lower())
         check(ok_b, f"조합 {subset}: {c} 합류 말풍선")
     shutdown(fa_i)
-# --- (d) 춤 · 가슴 퉁퉁 전염: 고도리는 퉁퉁, 나머지는 춤 ---
+# --- (d) 춤 · 가슴 퉁퉁 · 돌돌 말리기 · 구름 털 흔들기 전염: 저마다 자기 특기로 화답 ---
 fa_i = make_interaction_app("contagion_special", ALL_IDS)
 place_close(fa_i, dist=160)
 fa_i.pets["godori"].do_special()   # 가슴 퉁퉁!
 check(fa_i.pets["godori"].current_pose() == "chest_thump", "고도리 특기 → chest_thump")
 fa_i.flush_pending(5.0)
 check(fa_i.pets["mudal"].current_pose() == "dance" and fa_i.pets["bori"].current_pose() == "dance"
-      and fa_i.pets["morae"].current_pose() == "dance", "고도리 가슴 퉁퉁 → 나머지 3명은 춤으로 전염")
-check("chest_thump" in fa_i.sfx.history and "dance" in fa_i.sfx.history, "전염: chest_thump + dance 효과음 모두 재생")
+      and fa_i.pets["morae"].current_pose() == "dance", "고도리 가슴 퉁퉁 → 무달·보리·모래는 춤으로 전염")
+check(fa_i.pets["gabi"].current_pose() == "curl_ball" and fa_i.pets["monggeul"].current_pose() == "fluff_shake",
+      "고도리 가슴 퉁퉁 → 가비는 돌돌 말리기, 몽글은 구름 털 흔들기로 화답")
+for nm in ("chest_thump", "dance", "curl_ball", "fluff_shake"):
+    check(nm in fa_i.sfx.history, f"전염: {nm} 효과음 재생")
 check(fa_i._last_event == "join_chest_thump", "last_event = join_chest_thump")
+check(fa_i._last_contagion is not None and fa_i._last_contagion[1] == "chest_thump", "last_contagion 기록 = chest_thump")
 shutdown(fa_i)
 fa_i = make_interaction_app("contagion_special2", ["godori", "morae"])
 place_close(fa_i, dist=140)
@@ -1038,7 +1103,31 @@ place_close(fa_i, dist=160)
 fa_i.pets["bori"].do_special()
 fa_i.flush_pending(5.0)
 check(fa_i.pets["godori"].current_pose() == "chest_thump" and fa_i.pets["mudal"].current_pose() == "dance"
-      and fa_i.pets["morae"].current_pose() == "dance", "4명: 보리 춤 → 고도리 퉁뚱 + 무달·모래 춤")
+      and fa_i.pets["morae"].current_pose() == "dance" and fa_i.pets["gabi"].current_pose() == "dance"
+      and fa_i.pets["monggeul"].current_pose() == "dance",
+      "6명: 보리 춤 → 고도리 퉁뚱 + 무달·모래·가비·몽글 춤")
+shutdown(fa_i)
+# 가비 돌돌 말리기 → 다른 친구들은 자기 특기/춤으로 화답
+fa_i = make_interaction_app("contagion_6_gabi", ALL_IDS)
+place_close(fa_i, dist=160)
+fa_i.pets["gabi"].do_special()
+check(fa_i.pets["gabi"].current_pose() == "curl_ball", "가비 특기 → curl_ball")
+fa_i.flush_pending(5.0)
+check(fa_i.pets["godori"].current_pose() == "chest_thump" and fa_i.pets["monggeul"].current_pose() == "fluff_shake",
+      "가비 돌돌 말리기 → 고도리 퉁퉁 · 몽글 구름 털")
+check(all(fa_i.pets[c].current_pose() == "dance" for c in ("mudal", "bori", "morae")), "가비 돌돌 말리기 → 무달·보리·모래는 dance")
+check(fa_i._last_event == "join_curl_ball", "last_event = join_curl_ball")
+shutdown(fa_i)
+# 몽글 구름 털 흔들기 → 가비는 돌돌 말리기로 화답
+fa_i = make_interaction_app("contagion_6_monggeul", ALL_IDS)
+place_close(fa_i, dist=160)
+fa_i.pets["monggeul"].do_special()
+fa_i.flush_pending(5.0)
+check(fa_i.pets["monggeul"].current_pose() == "fluff_shake" and fa_i.pets["gabi"].current_pose() == "curl_ball",
+      "몽글 구름 털 → 가비는 돌돌 말리기로 화답")
+check(fa_i.pets["godori"].current_pose() == "chest_thump" and fa_i.pets["mudal"].current_pose() == "dance",
+      "몽글 구름 털 → 고도리 퉁퉁 · 무달 dance")
+check(fa_i._last_event == "join_fluff_shake", "last_event = join_fluff_shake")
 shutdown(fa_i)
 # --- (e) 차·열일 전염 (가끔 — 확률) ---
 fa_i = make_interaction_app("contagion_tea", ["mudal", "godori"])
@@ -1101,9 +1190,9 @@ check(fa_i.group_snack() is True, "group_snack() True")
 check(fa_i._last_dialog_kind == "snack", "간식 대화 종류 snack")
 check(fa_i.pets["mudal"].current_pose() == "eat", "첫 친구는 바로 eat")
 fa_i.flush_pending(5.0)
-check(all(p.current_pose() == "eat" for p in fa_i.active_pets()), "다 같이 간식: 4명 모두 eat")
+check(all(p.current_pose() == "eat" for p in fa_i.active_pets()), "다 같이 간식: 6명 모두 eat")
 check(all(p.stats.fullness > b for p, b in zip(fa_i.active_pets(), full_before)), "다 같이 간식: 포만감 증가")
-check(fa_i.sfx.history.count("eat") >= 4, "다 같이 간식: eat.wav 여러 번 (차례로 냠냠)")
+check(fa_i.sfx.history.count("eat") >= 6, "다 같이 간식: eat.wav 여러 번 (차례로 냠냠)")
 check(fa_i._last_event == "group_snack", "last_event group_snack")
 shutdown(fa_i)
 fa_i = make_interaction_app("group_play", ["mudal", "bori", "morae"])
@@ -1122,8 +1211,11 @@ check(fa_i._last_dialog_kind == "chest_thump", "고도리가 있으면 대화 �
 fa_i.flush_pending(6.0)
 check(fa_i.pets["godori"].current_pose() == "chest_thump", "다 같이 신나게: 고도리 chest_thump")
 check(fa_i.pets["mudal"].current_pose() == "dance" and fa_i.pets["bori"].current_pose() == "dance"
-      and fa_i.pets["morae"].current_pose() == "dance", "다 같이 신나게: 나머지는 dance")
-check("chest_thump" in fa_i.sfx.history and "dance" in fa_i.sfx.history, "다 같이 신나게: 효과음 차례로 재생")
+      and fa_i.pets["morae"].current_pose() == "dance", "다 같이 신나게: 무달·보리·모래는 dance")
+check(fa_i.pets["gabi"].current_pose() == "curl_ball" and fa_i.pets["monggeul"].current_pose() == "fluff_shake",
+      "다 같이 신나게: 가비 curl_ball · 몽글 fluff_shake")
+for nm in ("chest_thump", "dance", "curl_ball", "fluff_shake"):
+    check(nm in fa_i.sfx.history, f"다 같이 신나게: {nm} 효과음 재생")
 check(fa_i._last_event == "group_special", "last_event group_special")
 shutdown(fa_i)
 fa_i = make_interaction_app("group_special_no_godori", ["mudal", "morae"])
@@ -1141,17 +1233,25 @@ check(all(p.current_pose() == "work" for p in fa_i.active_pets()), "다 같이 �
 check("work" in fa_i.sfx.history, "다 같이 열일: work.wav")
 check(fa_i._last_event == "group_work", "last_event group_work")
 shutdown(fa_i)
-# --- (g) 나란히 자기 (4명) · 함께 깨우기 ---
+# 가비·몽글은 다 같이 열일하기에서도 work_action=dance로 덩실덩실
+fa_i = make_interaction_app("group_work_extra", ["gabi", "monggeul"])
+place_close(fa_i, dist=150)
+check(fa_i.group_work() is True, "group_work() True (가비·몽글)")
+fa_i.flush_pending(4.0)
+check(all(p.current_pose() == "dance" for p in fa_i.active_pets()), "다 같이 열일: 가비·몽글은 dance (work_action)")
+check(fa_i.sfx.history.count("dance") == 2, "다 같이 열일: 가비·몽글 dance.wav 두 번")
+shutdown(fa_i)
+# --- (g) 나란히 자기 (6명) · 함께 깨우기 ---
 fa_i = make_interaction_app("sleep_together", ALL_IDS)
 # 흩어 놓기
 for i, p in enumerate(fa_i.active_pets()):
     p.move(20 + i * 120, 480 - i * 20)
 check(fa_i.start_sleep_together(manual=True) is True, "start_sleep_together() 시작")
-check(fa_i._gather is not None and len(fa_i._gather["ids"]) == 4, "모인다: 4명 gather 예약")
+check(fa_i._gather is not None and len(fa_i._gather["ids"]) == 6, "모인다: 6명 gather 예약")
 targets = [p._target for p in sorted(fa_i.active_pets(), key=lambda p: p.center_x())]
-check(all(t is not None for t in targets), "4명 모두 나란히 설 목표 좌표 있음")
+check(all(t is not None for t in targets), "6명 모두 나란히 설 목표 좌표 있음")
 xs = sorted(t[0] for t in targets)
-check(all(xs[i + 1] - xs[i] > 100 for i in range(3)), f"나란히 설 간격 일정 ({[int(x) for x in xs]})")
+check(all(xs[i + 1] - xs[i] > 100 for i in range(5)), f"나란히 설 간격 일정 ({[int(x) for x in xs]})")
 check(len({int(t[1]) for t in targets}) == 1, "같은 높이(바닥 정렬)에 나란히")
 # 도착한 것으로 처리
 for p in fa_i.active_pets():
@@ -1160,8 +1260,8 @@ for p in fa_i.active_pets():
     p._target = None
 fa_i._gather["until"] = time.monotonic() + 5
 fa_i._friend_clock(time.monotonic(), force=True)
-check(all(p.sleeping for p in fa_i.active_pets()), "모두 도착 → 4명 모두 sleep")
-check(all(p.current_pose() == "sleep" for p in fa_i.active_pets()), "4명 모두 sleep 포즈")
+check(all(p.sleeping for p in fa_i.active_pets()), "모두 도착 → 6명 모두 sleep")
+check(all(p.current_pose() == "sleep" for p in fa_i.active_pets()), "6명 모두 sleep 포즈")
 check(fa_i._last_event == "sleep_together", "last_event sleep_together")
 check(fa_i.sfx.last_played == "sleep", "나란히 자기 → sleep.wav 자장가")
 check(fa_i._last_dialog_kind == "sleep", "나란히 자기 대화 kind sleep")
@@ -1170,7 +1270,7 @@ check(len(sleep_speakers) == 1, "잘 자 대화: 한 친구가 먼저")
 fa_i.flush_pending(2.0)
 check(sum(1 for p in fa_i.active_pets() if p.bubble.isVisible()) <= 2, "잘 자 대화: 대답 말풍선")
 check(fa_i.group_wake() is True, "group_wake() True")
-check(all((not p.sleeping) and p.current_pose() == "idle" for p in fa_i.active_pets()), "함께 깨우기 → 4명 모두 기상")
+check(all((not p.sleeping) and p.current_pose() == "idle" for p in fa_i.active_pets()), "함께 깨우기 → 6명 모두 기상")
 check(fa_i._last_event == "group_wake" and fa_i._last_dialog_kind == "wake", "함께 깨우기 이벤트·대화 wake")
 shutdown(fa_i)
 # 혼자 나란히 자기=그냥 자기 / 취소
@@ -1234,7 +1334,8 @@ txt = " ".join(fa_i._last_dialog_pair)
 check("고도리" in txt or "무달" in txt, f"대화에 활성 친구 이름/호칭만 사용 ({txt[:32]}…)")
 check("보리" not in txt and "모래" not in txt, "비활성 친구 이름은 대화에 없음")
 menu = fa_i.build_pet_menu()
-check(find_action(menu, "action:bori:feed") is None and find_action(menu, "action:morae:feed") is None, "비활성 친구 메뉴 없음")
+check(find_action(menu, "action:bori:feed") is None and find_action(menu, "action:morae:feed") is None
+      and find_action(menu, "action:gabi:feed") is None and find_action(menu, "action:monggeul:feed") is None, "비활성 친구 메뉴 없음")
 check(find_action(menu, "group:snack") is not None, "활성 2명 → 다 같이 메뉴 있음")
 quiesce(fa_i)
 fa_i.pets["mudal"].play()
@@ -1249,10 +1350,13 @@ fa.launch_selection(["mudal", "godori"])
 fa.flush_pending(20)
 tmenu = fa.build_tray_menu()
 tdatas = all_action_data(tmenu)
-for d in ("open_launcher", "friend:mudal", "friend:bori", "friend:godori", "friend:morae", "sound", "lang:ko", "lang:en", "quit"):
+for d in ("open_launcher", "friend:mudal", "friend:bori", "friend:godori", "friend:morae", "friend:gabi", "friend:monggeul", "sound", "lang:ko", "lang:en", "quit"):
     check(d in tdatas, f"트레이 메뉴 항목 '{d}'")
 check(find_action(tmenu, "friend:mudal").isCheckable() and find_action(tmenu, "friend:mudal").isChecked(), "트레이: 무달 체크됨(활성)")
 check(find_action(tmenu, "friend:bori").isChecked() is False, "트레이: 보리 체크 안 됨(비활성)")
+check("가비" in find_action(tmenu, "friend:gabi").text() and "천산갑" in find_action(tmenu, "friend:gabi").text(), "트레이: 가비 라벨 (아기 천산갑)")
+check("몽글" in find_action(tmenu, "friend:monggeul").text() and "알파카" in find_action(tmenu, "friend:monggeul").text(), "트레이: 몽글 라벨 (아기 알파카)")
+check(find_action(tmenu, "friend:gabi").isChecked() is False and find_action(tmenu, "friend:monggeul").isChecked() is False, "트레이: 가비·몽글 체크 안 됨(비활성)")
 check(find_action(tmenu, "sound").isCheckable() and find_action(tmenu, "sound").isChecked(), "트레이: 소리 체크됨")
 check(find_action(tmenu, "lang:ko").isChecked(), "트레이: 한국어 체크됨")
 # 친구 실시간 켜기
@@ -1264,6 +1368,23 @@ tmenu2 = fa.build_tray_menu()
 check(find_action(tmenu2, "friend:morae").isChecked(), "트레이 재구성: 모래 체크됨")
 find_action(tmenu2, "friend:morae").trigger()
 check("morae" not in fa.pets and fa.active_ids() == ["mudal", "godori"], "트레이에서 모래 끄기 (실시간 제거)")
+# 가비·몽글도 트레이에서 실시간 켜기/끄기
+tmenu_g = fa.build_tray_menu()
+find_action(tmenu_g, "friend:gabi").trigger()
+fa.flush_pending(20)
+check("gabi" in fa.pets and fa.active_ids() == ["mudal", "godori", "gabi"], "트레이에서 가비 켜기 (실시간 추가)")
+tmenu_g2 = fa.build_tray_menu()
+check(find_action(tmenu_g2, "friend:gabi").isChecked(), "트레이 재구성: 가비 체크됨")
+find_action(tmenu_g2, "friend:gabi").trigger()
+check("gabi" not in fa.pets and fa.active_ids() == ["mudal", "godori"], "트레이에서 가비 끄기 (실시간 제거)")
+tmenu_m = fa.build_tray_menu()
+find_action(tmenu_m, "friend:monggeul").trigger()
+fa.flush_pending(20)
+check("monggeul" in fa.pets and fa.active_ids() == ["mudal", "godori", "monggeul"], "트레이에서 몽글 켜기 (실시간 추가)")
+tmenu_m2 = fa.build_tray_menu()
+check(find_action(tmenu_m2, "friend:monggeul").isChecked(), "트레이 재구성: 몽글 체크됨")
+find_action(tmenu_m2, "friend:monggeul").trigger()
+check("monggeul" not in fa.pets and fa.active_ids() == ["mudal", "godori"], "트레이에서 몽글 끄기 (실시간 제거)")
 # 마지막 친구 하나 남았을 때 끄기 → 런처 표시
 fa.toggle_friend("godori", False)
 check(fa.active_ids() == ["mudal"], "고도리 끄기 → 무달만 남음")
@@ -1298,7 +1419,7 @@ else:
     check(fa.setup_tray() is True and fa.tray is not None and fa.tray_menu is not None, "트레이 있는 환경: setup_tray() True")
 shutdown(fa)
 # =========================================================================== #
-section("[10b] 트레이 실제 경로 — isSystemTrayAvailable()=True 회귀 (v1.0.1 수정)")
+section("[10b] 트레이 실제 경로 — isSystemTrayAvailable()=True 회귀 (v1.0.1 수정 유지 · v1.1.0 6총사)")
 # =========================================================================== #
 # v1.0.0 크래시: FriendsApp은 QObject가 아닌데 setup_tray가 self를 Qt 부모로 넘겨 TypeError.
 # 오프스크린은 isSystemTrayAvailable()=False여서 이 경로를 못 탔다 → True로 바꿔 끝까지 실행한다.
@@ -1334,11 +1455,21 @@ try:
     check(fa.setup_tray() is True and fa.tray is not None, "setup_tray() 두 번 호출: 기존 트레이 유지")
     tmenu_a = fa.build_tray_menu()
     check(all_action_data(tmenu_a) == all_action_data(fa.tray_menu), "build_tray_menu() == 트레이에 연결된 메뉴")
-    # 트레이 메뉴에서 친구 켜기 → launch_selection → _rebuild_tray_menu 실제 경로
+    # 기본 6명 모두 활성 → 트레이에서 보리 끄기 → launch_selection → _rebuild_tray_menu 실제 경로
+    fa.launch_selection(list(fa.selected))
+    fa.flush_pending(20)
+    check(fa.active_ids() == ALL_IDS, "트레이 경로: 기본 6명 모두 활성")
+    tmenu_a = fa.build_tray_menu()
+    check(find_action(tmenu_a, "friend:bori").isChecked(), "트레이 메뉴: 활성 보리 체크됨")
     find_action(tmenu_a, "friend:bori").trigger()
     fa.flush_pending(20)
+    check("bori" not in fa.pets and fa.tray_menu is not None and fa.tray.contextMenu() is fa.tray_menu,
+          "트레이에서 친구 끄기: _rebuild_tray_menu 끝까지 실행")
+    check(find_action(fa.tray_menu, "friend:bori").isChecked() is False, "재구성된 트레이 메뉴: 보리 체크 해제")
+    find_action(fa.tray_menu, "friend:bori").trigger()
+    fa.flush_pending(20)
     check("bori" in fa.pets and fa.tray_menu is not None and fa.tray.contextMenu() is fa.tray_menu,
-          "트레이에서 친구 켜기: _rebuild_tray_menu 끝까지 실행")
+          "트레이에서 친구 다시 켜기: _rebuild_tray_menu 끝까지 실행")
     check(find_action(fa.tray_menu, "friend:bori").isChecked(), "재구성된 트레이 메뉴: 보리 체크됨")
     # 언어 전환·소리 토글도 _rebuild_tray_menu를 부른다
     fa.set_lang("en")
@@ -1358,6 +1489,8 @@ try:
     # 펫 우클릭 메뉴(부모 없음)와 특기 항목
     pm = fa.build_pet_menu()
     check("action:bori:special" in all_action_data(pm), "펫 우클릭 메뉴: 보리 특기 포함")
+    check("action:gabi:special" in all_action_data(pm) and "action:monggeul:special" in all_action_data(pm),
+          "펫 우클릭 메뉴: 가비·몽글 특기 포함")
     try:
         fa.tray.hide()
     except Exception:
@@ -1371,11 +1504,11 @@ finally:
 section("[11] 펫 우클릭 메뉴 — 개별 9동작 + 다 같이 + 설정")
 # =========================================================================== #
 fa = new_app("menu")
-fa.launch_selection(["bori", "morae", "godori"])
+fa.launch_selection(["bori", "morae", "godori", "gabi", "monggeul"])
 fa.flush_pending(20)
 menu = fa.build_pet_menu()
 md = all_action_data(menu)
-for cid in ("bori", "morae", "godori"):
+for cid in ("bori", "morae", "godori", "gabi", "monggeul"):
     for key in ("status", "feed", "play", "yawn", "tea", "pout", "special", "work", "sleep"):
         check(f"action:{cid}:{key}" in md or f"status:{cid}" in md, f"메뉴 {cid}:{key}")
 check("action:mudal:feed" not in md, "비활성 무달 메뉴는 없음")
@@ -1394,6 +1527,11 @@ check(find_action(menu, "sound").isChecked(), "소리 체크 ON")
 check("사과" in find_action(menu, "action:bori:feed").text(), "보리 먹이 라벨: 사과")
 check("바나나" in find_action(menu, "action:godori:feed").text(), "고도리 먹이 라벨: 바나나")
 check("딸기" in find_action(menu, "action:morae:feed").text(), "모래 먹이 라벨: 딸기")
+check("사과" in find_action(menu, "action:gabi:feed").text(), "가비 먹이 라벨: 사과")
+check("당근" in find_action(menu, "action:monggeul:feed").text(), "몽글 먹이 라벨: 당근")
+check("돌돌" in find_action(menu, "action:gabi:special").text(), "가비 특기 라벨: 돌돌 말리기")
+check("구름" in find_action(menu, "action:monggeul:special").text(), "몽글 특기 라벨: 구름 털 흔들기")
+check("춤" in find_action(menu, "action:gabi:work").text() and "춤" in find_action(menu, "action:monggeul:work").text(), "가비·몽글 열일 자리 라벨: 춤추기")
 # 메뉴에서 다 같이 동작
 fa._pending.clear()
 trigger(menu, "group:snack")
@@ -1404,6 +1542,8 @@ trigger(menu, "lang:en")
 check(fa.lang == "en", "메뉴에서 English 전환")
 menu_en = fa.build_pet_menu()
 check(find_action(menu_en, "group:snack").text() == fp.tr("en", "menu_group_snack"), "영어 메뉴 라벨 확인")
+check("Roll-Up Ball" in find_action(menu_en, "action:gabi:special").text() and "Fluff Shake" in find_action(menu_en, "action:monggeul:special").text(), "영어 메뉴: 가비 Roll-Up Ball · 몽글 Fluff Shake")
+check("Dance (happy)" in find_action(menu_en, "action:gabi:work").text(), "영어 메뉴: 가비 work 자리 Dance (happy)")
 trigger(menu_en, "lang:ko")
 trigger(fa.build_pet_menu(), "size:large")
 check(fa.size_key == "large", "메뉴에서 크기 large")
@@ -1502,7 +1642,7 @@ shutdown(fa)
 section("[13] 초기 배치 · 화면 클램프 · 따라오기 슬롯")
 # =========================================================================== #
 big = QRect(0, 0, 1920, 1040)
-for n in (1, 2, 3, 4):
+for n in (1, 2, 3, 4, 5, 6):
     pos = [fp.initial_slot_positions(n, i, 290, 290, big) for i in range(n)]
     check(len(set(pos)) == n, f"n={n}: 친구마다 겹치지 않는 자리")
     check(all(big.left() <= x and x + 290 <= big.right() + 1 and big.top() <= y and y + 290 <= big.bottom() + 1 for x, y in pos),
@@ -1511,7 +1651,7 @@ for n in (1, 2, 3, 4):
     check([x for x, y in pos] == sorted(x for x, y in pos), f"n={n}: 왼쪽→오른쪽 순서 = 캐릭터 순서")
     check(max(x + 290 for x, y in pos) >= big.right() - 20, f"n={n}: 오른쪽 아래 정렬")
 small_geo = QRect(0, 0, 640, 480)
-pos_small = [fp.initial_slot_positions(4, i, 290, 290, small_geo) for i in range(4)]
+pos_small = [fp.initial_slot_positions(6, i, 290, 290, small_geo) for i in range(6)]
 check(all(small_geo.left() <= x and x + 290 <= small_geo.right() + 1 for x, y in pos_small), "좁은 화면: 가로 클램프 유지")
 fa = new_app("layout")
 fa.follow = False
@@ -1523,8 +1663,8 @@ for p in fa.active_pets():
     check(nx >= 0 and ny + p.height() <= 11000, f"{p.character}: _clamp_to_screen 동작")
 # 커서 따라오기 슬롯 오프셋
 offs = [p._follow_slot_offset() for p in fa.active_pets()]
-check(len({round(o[0]) for o in offs}) == 4, "4명 따라오기 오프셋 4개 서로 다름")
-check(abs(sum(o[0] for o in offs)) < 1e-6, "4명 따라오기 오프셋 중심 0 (커서 주위 나란히)")
+check(len({round(o[0]) for o in offs}) == 6, "6명 따라오기 오프셋 6개 서로 다름")
+check(abs(sum(o[0] for o in offs)) < 1e-6, "6명 따라오기 오프셋 중심 0 (커서 주위 나란히)")
 fa.launch_selection(["mudal"])
 o1 = fa.pets["mudal"]._follow_slot_offset()
 check(o1[0] == 0.0, "1명 따라오기: 커서 정중앙")
@@ -1563,12 +1703,13 @@ for tf in ("README_KR.md", "README_EN.md"):
     body = (ROOT / tf).read_text(encoding="utf-8")
     check(("무료" in body) if tf == "README_KR.md" else ("free" in body.lower() and "100%" in body), f"{tf}: 100% 무료 명시")
 body_ko = (ROOT / "README_KR.md").read_text(encoding="utf-8")
-for kw in ("run_friends.bat", "build_exe.bat", "manifest.json", "characters", "소리", "chest_thump", "가슴", "체크박스", "sel", "exe"):
+for kw in ("run_friends.bat", "build_exe.bat", "manifest.json", "characters", "소리", "chest_thump", "curl_ball", "fluff_shake", "가슴", "가비", "몽글", "체크박스", "sel", "exe", "v1.1.0"):
     check(kw in body_ko or kw.lower() in body_ko.lower(), f"README_KR.md: '{kw}' 안내 포함")
 body_en = (ROOT / "README_EN.md").read_text(encoding="utf-8")
-for kw in ("run_friends.bat", "build_exe.bat", "manifest.json", "characters", "sound", "chest_thump", "checkbox", "exe"):
+for kw in ("run_friends.bat", "build_exe.bat", "manifest.json", "characters", "sound", "chest_thump", "curl_ball", "fluff_shake", "Gabi", "Monggeul", "checkbox", "exe", "v1.1.0"):
     check(kw.lower() in body_en.lower(), f"README_EN.md: '{kw}' 안내 포함")
 check("100%" in (ROOT / "LICENSE.txt").read_text(encoding="utf-8"), "LICENSE.txt: 100% 무료 사용권 명시")
+check("v1.1.0" in (ROOT / "LICENSE.txt").read_text(encoding="utf-8"), "LICENSE.txt: v1.1.0 표기")
 for tf in ("README_KR.md", "README_EN.md", "LICENSE.txt"):
     body = (ROOT / tf).read_text(encoding="utf-8")
     check("100%" in body and ("무료" in body or "free" in body.lower()), f"{tf}: 100% 무료 명시")
@@ -1577,18 +1718,18 @@ for tf in ("README_KR.md", "README_EN.md", "LICENSE.txt"):
 env = dict(os.environ)
 env["QT_QPA_PLATFORM"] = "offscreen"
 r = subprocess.run([sys.executable, str(ROOT / "friends_pet.py"), "--version"], capture_output=True, text=True, timeout=60, env=env)
-check(r.returncode == 0 and "v1.0.1" in r.stdout and "Mudal" in r.stdout, f"--version 출력: {r.stdout.strip()}")
+check(r.returncode == 0 and "v1.1.0" in r.stdout and "Mudal" in r.stdout, f"--version 출력: {r.stdout.strip()}")
 
 # ZIP 패키지
-ZIP = ROOT / "MudalFriendsDesktopPet_v1.0_source.zip"
-check(ZIP.is_file(), "MudalFriendsDesktopPet_v1.0_source.zip 존재")
+ZIP = ROOT / "MudalFriendsDesktopPet_v1.1.0_source.zip"
+check(ZIP.is_file(), "MudalFriendsDesktopPet_v1.1.0_source.zip 존재")
 zip_mb = ZIP.stat().st_size / (1024 * 1024)
 print(f"  (zip 크기: {zip_mb:.2f} MB)")
-check(6.0 <= zip_mb <= 20.0, f"ZIP 크기 {zip_mb:.2f}MB (8~18MB 목표 범위)")
+check(6.0 <= zip_mb <= 24.0, f"ZIP 크기 {zip_mb:.2f}MB (6~24MB 허용)")
 with zipfile.ZipFile(ZIP) as zf:
     names = zf.namelist()
-    check(all(n.startswith("MudalFriendsDesktopPet_v1.0/") for n in names), "ZIP 최상위 폴더 하나로 정리")
-    rel = {n[len("MudalFriendsDesktopPet_v1.0/"):] for n in names}
+    check(all(n.startswith("MudalFriendsDesktopPet_v1.1.0/") for n in names), "ZIP 최상위 폴더 하나로 정리")
+    rel = {n[len("MudalFriendsDesktopPet_v1.1.0/"):] for n in names}
     for need in ("friends_pet.py", "run_friends.bat", "build_exe.bat", "requirements.txt", "README_KR.md",
                  "README_EN.md", "LICENSE.txt", "preview_4friends_cover.png", "assets/friends_icon.ico",
                  "assets/friends_icon_preview.png", "assets/check_mark.png", "assets/fonts/Jua-Regular.ttf",
@@ -1600,19 +1741,19 @@ with zipfile.ZipFile(ZIP) as zf:
             check(f"characters/{cid}/{fname}" in rel, f"ZIP 포함: characters/{cid}/{fname}")
     for name in fp.EXPECTED_SFX:
         check(f"sfx/{name}.wav" in rel, f"ZIP 포함: sfx/{name}.wav")
-    check(len([n for n in rel if n.startswith("characters/") and n.endswith(".png")]) == 36, "ZIP: 36장 PNG")
-    check(len([n for n in rel if n.startswith("sfx/") and n.endswith(".wav")]) == 10, "ZIP: 10개 WAV")
+    check(len([n for n in rel if n.startswith("characters/") and n.endswith(".png")]) == 54, "ZIP: 54장 PNG")
+    check(len([n for n in rel if n.startswith("sfx/") and n.endswith(".wav")]) == 12, "ZIP: 12개 WAV")
     check(not any("__pycache__" in n or n.endswith(".pyc") or "_tmp" in n for n in names), "ZIP: 임시/캐시 파일 없음")
     # ZIP 내용 검증: 풀어서 py_compile + 캐릭터 발견 + WAV 해시 일치
     ext = TMP_ROOT / "zip_extract"
     zf.extractall(ext)
-    zroot = ext / "MudalFriendsDesktopPet_v1.0"
+    zroot = ext / "MudalFriendsDesktopPet_v1.1.0"
     rc = subprocess.run([sys.executable, "-m", "py_compile", str(zroot / "friends_pet.py"),
                          str(zroot / "tools" / "generate_sfx.py"), str(zroot / "tools" / "make_previews.py")],
                         capture_output=True, text=True, timeout=60)
     check(rc.returncode == 0, "ZIP 안 friends_pet.py/tools 컴파일 통과")
     zchars = fp.discover_characters(zroot / "characters")
-    check([c.id for c in zchars] == ALL_IDS and all(len(c.poses) == 9 for c in zchars), "ZIP 안 characters 4명 × 9포즈 발견")
+    check([c.id for c in zchars] == ALL_IDS and all(len(c.poses) == 9 for c in zchars), "ZIP 안 characters 6명 × 9포즈 발견")
     for name in fp.EXPECTED_SFX:
         with wave.open(str(zroot / "sfx" / f"{name}.wav"), "rb") as w:
             h = hashlib.sha256(w.readframes(w.getnframes())).hexdigest()

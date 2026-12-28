@@ -3,11 +3,13 @@
 """무달 & 친구들 PC 펫 — 효과음(SFX) 생성기.
 
 외부 오디오 파일·저작권 음원을 전혀 쓰지 않고, 파이썬 표준 라이브러리
-(wave · math · struct · random)만으로 귀엽고 포근한 짧은 .wav 파일 10개를
+(wave · math · struct · random)만으로 귀엽고 포근한 짧은 .wav 파일 12개를
 `sfx/` 폴더에 직접 합성합니다.
 
 생성 목록 (22050Hz · 16-bit · mono PCM):
     chest_thump.wav  고도리 전용! 포근한 낮은 북소리 "퉁-퉁!"
+    curl_ball.wav    가비 전용! 사르르 돌아 말려지는 소리 + 통통 튀는 마무리
+    fluff_shake.wav  몽글 전용! 구름 털이 몽글몽글 흔들리는 보송소리 + 반짝 마무리
     eat.wav          아삭아삭 냠냠 (3번 씹기)
     play.wav         신나는 팡·보잉 (통통 튀는 소리)
     sleep.wav        오르골 자장가 (4개 음)
@@ -117,6 +119,94 @@ def synth_chest_thump() -> list[float]:
         _mix(buf, start, part, gain)
     _fade(buf, 0.002, 0.05)
     return _normalize(buf, 0.58)
+
+
+def synth_curl_ball() -> list[float]:
+    """가비의 시그니처! 사르르 돌아 말려지는 소리 + 통통 튀어 오르는 마무리 (0.72초)."""
+    buf = _samples(0.72)
+    rng = random.Random(606)
+    # 1) 돌돌 감기는 바람 소리 — 부드러운 대역 잡음이 위로 스윕
+    n = int(RATE * 0.44)
+    part = [0.0] * n
+    lp = 0.0
+    bp = 0.0
+    for i in range(n):
+        t = i / RATE
+        p = t / 0.44
+        x = rng.uniform(-1.0, 1.0)
+        k = min(0.9, 2.0 * math.pi * (850.0 + 1450.0 * p) / RATE)
+        lp += k * (x - lp)
+        bp += 0.25 * ((x - lp) - bp)
+        env = math.sin(math.pi * p) ** 0.8 if 0.0 < p < 1.0 else 0.0
+        part[i] = bp * env
+    _mix(buf, 0.0, part, 1.05)
+    # 2) 사르르 네 번 감기는 소리
+    for start, gain, freq in ((0.0, 0.5, 1450.0), (0.07, 0.44, 1730.0), (0.14, 0.38, 2010.0), (0.21, 0.32, 2290.0)):
+        m = int(RATE * 0.05)
+        small = [0.0] * m
+        for i in range(m):
+            t = i / RATE
+            env = min(1.0, t / 0.004) * math.exp(-t / 0.014)
+            small[i] = math.sin(2.0 * math.pi * freq * t) * env
+        _mix(buf, start, small, gain * 0.5)
+    # 3) 통통 튀어 오르는 마무리 음 세 개
+    for start, f0, f1, dur, gain in ((0.24, 330.0, 640.0, 0.18, 0.7), (0.33, 660.0, 880.0, 0.22, 0.55), (0.44, 880.0, 1174.66, 0.28, 0.5)):
+        m = int(RATE * dur)
+        tone = [0.0] * m
+        phase = 0.0
+        for i in range(m):
+            t = i / RATE
+            f = f0 + (f1 - f0) * (t / dur)
+            phase += 2.0 * math.pi * f / RATE
+            env = min(1.0, t / 0.005) * math.exp(-t / (dur * 0.55))
+            tone[i] = math.sin(phase) * env
+        _mix(buf, start, tone, gain * 0.45)
+    _fade(buf, 0.003, 0.05)
+    return _normalize(buf, 0.40)
+
+
+def synth_fluff_shake() -> list[float]:
+    """몽글의 시그니처! 구름 털이 몽글몽글 부풀며 흔들리는 보송소리 + 반짝 마무리 (0.76초)."""
+    buf = _samples(0.76)
+    rng = random.Random(707)
+    # 1) 보송보송 부풀어 오르는 공기 소리
+    n = int(RATE * 0.52)
+    part = [0.0] * n
+    lp = 0.0
+    bp = 0.0
+    for i in range(n):
+        t = i / RATE
+        p = t / 0.52
+        x = rng.uniform(-1.0, 1.0)
+        k = min(0.9, 2.0 * math.pi * (520.0 + 980.0 * p) / RATE)
+        lp += k * (x - lp)
+        bp += 0.18 * ((x - lp) - bp)
+        env = (min(1.0, p / 0.17) if p < 0.17 else 1.0) * (1.0 - max(0.0, (p - 0.7) / 0.3)) if p < 1.0 else 0.0
+        part[i] = bp * env
+    _mix(buf, 0.0, part, 0.95)
+    # 2) 몽글몽글 다섯 번 흔들리는 소리
+    for idx, d in enumerate((0.0, 0.06, 0.12, 0.18, 0.24)):
+        m = int(RATE * 0.075)
+        puff = [0.0] * m
+        for i in range(m):
+            t = i / RATE
+            env = math.sin(math.pi * t / 0.075) ** 1.2
+            puff[i] = math.sin(2.0 * math.pi * (1100.0 + idx * 170.0) * t) * env
+        _mix(buf, d, puff, 0.42 - idx * 0.05)
+    # 3) 반짝 마무리 음 세 개
+    for start, f0, f1, dur, gain in ((0.16, 440.0, 660.0, 0.22, 0.7), (0.30, 660.0, 880.0, 0.24, 0.55), (0.46, 880.0, 1318.5, 0.30, 0.5)):
+        m = int(RATE * dur)
+        tone = [0.0] * m
+        phase = 0.0
+        for i in range(m):
+            t = i / RATE
+            f = f0 + (f1 - f0) * (t / dur)
+            phase += 2.0 * math.pi * f / RATE
+            env = min(1.0, t / 0.005) * math.exp(-t / (dur * 0.6))
+            tone[i] = math.sin(phase) * env
+        _mix(buf, start, tone, gain * 0.45)
+    _fade(buf, 0.003, 0.05)
+    return _normalize(buf, 0.36)
 
 
 def synth_eat() -> list[float]:
@@ -318,6 +408,8 @@ def synth_greet() -> list[float]:
 
 GENERATORS = [
     ("chest_thump", synth_chest_thump),
+    ("curl_ball", synth_curl_ball),
+    ("fluff_shake", synth_fluff_shake),
     ("eat", synth_eat),
     ("play", synth_play),
     ("sleep", synth_sleep),

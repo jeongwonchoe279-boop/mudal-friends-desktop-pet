@@ -306,7 +306,7 @@ def make_cover() -> None:
     d = ImageDraw.Draw(layer)
 
     fbadge = find_font(19, bold=True)
-    badge_txt = "100% 무료 · FREE   |   Windows 10 / 11   |   한국어 / English   |   v1.0.1"
+    badge_txt = "100% 무료 · FREE   |   Windows 10 / 11   |   한국어 / English   |   v1.1.0"
     bb = d.textbbox((0, 0), badge_txt, font=fbadge)
     bw = bb[2] - bb[0] + 36
     d.rounded_rectangle((48, 32, 48 + bw, 72), radius=20, fill=(247, 224, 200, 255), outline=(156, 79, 19, 150), width=2)
